@@ -196,343 +196,1177 @@ textarea{min-height:70px;resize:vertical}
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-top"><h3 id="modalTitle">ثبت اطلاعات</h3><button class="x" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
 <div class="toast" id="toast"></div>
 
-<script>
+
 'use strict';
-const STORAGE_KEY='hamrahMotor_v2';
-const defaults=()=>({
- version:6,currency:'افغانی',income:[],expenses:[],repairs:[],transfers:[],
- cashOps:[],loans:[],loanPayments:[],gasUses:[],fuelSavings:[],fuelUses:[],
- familyMembers:[],familyTransactions:[],attendance:{},weekendDays:[5],
+
+const STORAGE_KEY = 'hamrahMotor_v2';
+const RECOVERY_KEY = 'hamrahMotor_v2_recovery';
+
+const defaults = () => ({
+ version:6,
+ currency:'افغانی',
+ income:[],expenses:[],repairs:[],transfers:[],
+ cashOps:[],loans:[],loanPayments:[],gasUses:[],
+ fuelSavings:[],fuelUses:[],familyMembers:[],
+ familyTransactions:[],attendance:{},weekendDays:[5],
  lastAutoGasDate:null,lastAutoFuelDate:null
 });
-let data=loadData(),editing=null,formType='',reportPeriod='day',historyFilter='all';
+
+let storageError = false;
+let data = loadData();
+let editing = null;
+let formType = '';
+let reportPeriod = 'day';
+let historyFilter = 'all';
+
+function normalizeData(x){
+ const d={...defaults(),...x};
+
+ [
+  'income','expenses','repairs','transfers','cashOps',
+  'loans','loanPayments','gasUses','fuelSavings',
+  'fuelUses','familyMembers','familyTransactions'
+ ].forEach(k=>{
+  d[k]=Array.isArray(x[k])?x[k]:[];
+ });
+
+ d.attendance =
+  x.attendance && typeof x.attendance==='object'
+  ? x.attendance : {};
+
+ d.weekendDays =
+  Array.isArray(x.weekendDays)
+  ? x.weekendDays.map(Number).filter(n=>n>=0&&n<=6)
+  : [5];
+
+ return d;
+}
 
 function loadData(){
  try{
-  const x=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
-  const d={...defaults(),...x};
-  ['income','expenses','repairs','transfers','cashOps','loans','loanPayments','gasUses','fuelSavings','fuelUses','familyMembers','familyTransactions'].forEach(k=>d[k]=Array.isArray(x[k])?x[k]:[]);
-  d.attendance=x.attendance||{};d.weekendDays=Array.isArray(x.weekendDays)?x.weekendDays:[5];
-  return d;
- }catch(e){return defaults()}
+  const raw=localStorage.getItem(STORAGE_KEY);
+
+  if(!raw)return defaults();
+
+  const parsed=JSON.parse(raw);
+
+  if(!parsed || typeof parsed!=='object' || Array.isArray(parsed)){
+   throw new Error('Invalid data format');
+  }
+
+  return normalizeData(parsed);
+
+ }catch(error){
+  storageError=true;
+  console.error('Storage loading failed:',error);
+  return defaults();
+ }
 }
+
 function save(){
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data));renderAll()}
- catch(e){toast('ذخیره اطلاعات ناموفق بود؛ فضای حافظه را بررسی کنید')}
+ if(storageError){
+  toast('خطای حافظه: اطلاعات قبلی محافظت شده‌اند. ابتدا پشتیبان را بازیابی کنید.');
+  return false;
+ }
+
+ try{
+  const previous=localStorage.getItem(STORAGE_KEY);
+  const serialized=JSON.stringify(data);
+
+  if(previous){
+   localStorage.setItem(RECOVERY_KEY,previous);
+  }
+
+  localStorage.setItem(STORAGE_KEY,serialized);
+
+  const verification=localStorage.getItem(STORAGE_KEY);
+
+  if(verification!==serialized){
+   throw new Error('Storage verification failed');
+  }
+
+  renderAll();
+  return true;
+
+ }catch(error){
+  console.error('Save failed:',error);
+  toast('ذخیره اطلاعات ناموفق بود. فضای حافظه را بررسی کنید.');
+  return false;
+ }
 }
+
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const num=v=>Math.max(0,Number(v)||0);
 const fmt=v=>Math.round(Number(v)||0).toLocaleString('en-US');
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function today(){return new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).replace(/\u200e/g,'')}
-function localISO(d=new Date()){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-function fromISO(s){const p=String(s).split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
-function solarDate(d){return new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{year:'numeric',month:'2-digit',day:'2-digit'}).format(d).replace(/\u200e/g,'')}
-function dateMs(s){const p=String(s||'').split('/').map(Number);if(p.length!==3)return 0;return new Date(p[0]+621,p[1]-1,p[2]).getTime()}
+
+function esc(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+function today(){
+ return new Intl.DateTimeFormat(
+  'en-US-u-ca-persian-nu-latn',
+  {year:'numeric',month:'2-digit',day:'2-digit'}
+ ).format(new Date()).replace(/\u200e/g,'');
+}
+
+function localISO(d=new Date()){
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function fromISO(s){
+ const p=String(s).split('-').map(Number);
+ return new Date(p[0],p[1]-1,p[2]);
+}
+
+function solarDate(d){
+ return new Intl.DateTimeFormat(
+  'en-US-u-ca-persian-nu-latn',
+  {year:'numeric',month:'2-digit',day:'2-digit'}
+ ).format(d).replace(/\u200e/g,'');
+}
+
+function dateMs(s){
+ const p=String(s||'').split('/').map(Number);
+ if(p.length!==3)return 0;
+ return new Date(p[0]+621,p[1]-1,p[2]).getTime();
+}
+
 function allocations(amount){
- const gas=Math.min(200,amount),rest=amount-gas;
- let car=rest>=450?100:Math.floor(rest*.2/10)*10;car=Math.min(car,rest);
- const left=rest-car,personal=Math.floor(left/2);
+ const gas=Math.min(200,amount);
+ const rest=amount-gas;
+ let car=rest>=450?100:Math.floor(rest*.2/10)*10;
+ car=Math.min(car,rest);
+ const left=rest-car;
+ const personal=Math.floor(left/2);
  return {gas,car,personal,free:left-personal};
 }
+
 function weekdayForSolar(solar){
- const target=String(solar).split('/').map(Number);if(target.length!==3)return -1;
+ const target=String(solar).split('/').map(Number);
+ if(target.length!==3)return -1;
+
  const start=new Date(target[0]+621,target[1]-1,target[2]-2);
- for(let i=0;i<8;i++){const d=new Date(start);d.setDate(start.getDate()+i);if(solarDate(d)===solar)return d.getDay()}
+
+ for(let i=0;i<8;i++){
+  const d=new Date(start);
+  d.setDate(start.getDate()+i);
+  if(solarDate(d)===solar)return d.getDay();
+ }
  return -1;
 }
-function attendanceStatus(date){return data.attendance[date]||''}
-function isHoliday(date){return data.weekendDays.includes(weekdayForSolar(date))||attendanceStatus(date)==='holiday'}
-function shouldChargeGas(date){return !isHoliday(date)&&attendanceStatus(date)!=='absent'}
-function addDailyGas(date){
- if(!shouldChargeGas(date)||data.gasUses.some(x=>x.autoDaily&&x.date===date))return;
- data.gasUses.push({id:uid(),amount:200,date,title:'مصرف روزانه گاز',note:'ثبت خودکار روز کاری',autoDaily:true});
+
+function attendanceStatus(date){
+ return data.attendance[date]||'';
 }
+
+function isHoliday(date){
+ return data.weekendDays.includes(weekdayForSolar(date))||
+        attendanceStatus(date)==='holiday';
+}
+
+function shouldChargeGas(date){
+ return !isHoliday(date)&&attendanceStatus(date)!=='absent';
+}
+
+function addDailyGas(date){
+ if(!shouldChargeGas(date))return;
+
+ if(data.gasUses.some(x=>x.autoDaily&&x.date===date))return;
+
+ data.gasUses.push({
+  id:uid(),
+  amount:200,
+  date,
+  title:'مصرف روزانه گاز',
+  note:'ثبت خودکار روز کاری',
+  autoDaily:true
+ });
+}
+
 function ensureDailyGas(){
  const now=localISO();
- if(!data.lastAutoGasDate){addDailyGas(today());data.lastAutoGasDate=now;return}
- let d=fromISO(data.lastAutoGasDate),end=fromISO(now);
- if(isNaN(d.getTime())){data.lastAutoGasDate=now;addDailyGas(today());return}
- d.setDate(d.getDate()+1);let n=0;
- while(d<=end&&n<400){addDailyGas(solarDate(d));d.setDate(d.getDate()+1);n++}
+
+ if(!data.lastAutoGasDate){
+  addDailyGas(today());
+  data.lastAutoGasDate=now;
+  return;
+ }
+
+ let d=fromISO(data.lastAutoGasDate);
+ const end=fromISO(now);
+
+ if(isNaN(d.getTime())){
+  data.lastAutoGasDate=now;
+  addDailyGas(today());
+  return;
+ }
+
+ d.setDate(d.getDate()+1);
+ let n=0;
+
+ while(d<=end&&n<400){
+  addDailyGas(solarDate(d));
+  d.setDate(d.getDate()+1);
+  n++;
+ }
+
  data.lastAutoGasDate=now;
 }
+
 function addDailyFuel(){
  const now=localISO();
- if(!data.lastAutoFuelDate){data.fuelSavings.push({id:uid(),amount:30,date:today(),title:'پس‌انداز روزانه تیل',note:'انتقال خودکار از پول آزاد',autoDaily:true,day:now});data.lastAutoFuelDate=now;return}
- let d=fromISO(data.lastAutoFuelDate),end=fromISO(now);
- if(isNaN(d.getTime())){data.lastAutoFuelDate=now;return}
- d.setDate(d.getDate()+1);let n=0;
+
+ if(!data.lastAutoFuelDate){
+  if(!data.fuelSavings.some(x=>x.day===now)){
+   data.fuelSavings.push({
+    id:uid(),
+    amount:30,
+    date:today(),
+    title:'پس‌انداز روزانه تیل',
+    note:'انتقال خودکار از پول آزاد',
+    autoDaily:true,
+    day:now
+   });
+  }
+
+  data.lastAutoFuelDate=now;
+  return;
+ }
+
+ let d=fromISO(data.lastAutoFuelDate);
+ const end=fromISO(now);
+
+ if(isNaN(d.getTime())){
+  data.lastAutoFuelDate=now;
+  return;
+ }
+
+ d.setDate(d.getDate()+1);
+ let n=0;
+
  while(d<=end&&n<1000){
   const iso=localISO(d);
-  if(!data.fuelSavings.some(x=>x.day===iso))data.fuelSavings.push({id:uid(),amount:30,date:solarDate(d),title:'پس‌انداز روزانه تیل',note:'انتقال خودکار از پول آزاد',autoDaily:true,day:iso});
-  d.setDate(d.getDate()+1);n++;
+
+  if(!data.fuelSavings.some(x=>x.day===iso)){
+   data.fuelSavings.push({
+    id:uid(),
+    amount:30,
+    date:solarDate(d),
+    title:'پس‌انداز روزانه تیل',
+    note:'انتقال خودکار از پول آزاد',
+    autoDaily:true,
+    day:iso
+   });
+  }
+
+  d.setDate(d.getDate()+1);
+  n++;
  }
+
  data.lastAutoFuelDate=now;
 }
-function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
-function fundName(k){return ({car:'صندوق موتر',personal:'پس‌انداز شخصی',free:'پول آزاد',gas:'حساب گاز',fuel:'صندوق تیل موتر'})[k]||k}
+
+function toast(s){
+ const t=document.getElementById('toast');
+ if(!t)return;
+ t.textContent=s;
+ t.classList.add('show');
+ setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function fundName(k){
+ return ({
+  car:'صندوق موتر',
+  personal:'پس‌انداز شخصی',
+  free:'پول آزاد',
+  gas:'حساب گاز',
+  fuel:'صندوق تیل موتر'
+ })[k]||k;
+}
+
 function getBalances(){
  const b={car:0,personal:0,free:0,gas:0,fuel:0};
- data.income.forEach(x=>{const a=x.allocations||{...allocations(num(x.amount)),gas:0};['car','personal','free','gas'].forEach(k=>b[k]+=num(a[k]))});
- data.expenses.forEach(x=>b[x.fund||'free']-=num(x.amount));
- data.repairs.forEach(x=>b.car-=num(x.amount));
- data.gasUses.forEach(x=>b.gas-=num(x.amount));
- data.transfers.forEach(x=>{if(b[x.from]!==undefined)b[x.from]-=num(x.amount);if(b[x.to]!==undefined)b[x.to]+=num(x.amount)});
- data.cashOps.forEach(x=>b[x.fund||'free']+=(x.direction==='in'?1:-1)*num(x.amount));
- data.loans.forEach(x=>b[x.fund||'free']+=(x.direction==='taken'?1:-1)*num(x.amount));
- data.loanPayments.forEach(x=>{const l=data.loans.find(y=>y.id===x.loanId);if(l)b[l.fund||'free']+=(l.direction==='taken'?-1:1)*num(x.amount)});
- data.familyTransactions.forEach(x=>b[x.fund||'free']+=(x.direction==='given'?-1:1)*num(x.amount));
- data.fuelSavings.forEach(x=>{b.free-=num(x.amount);b.fuel+=num(x.amount)});
- data.fuelUses.forEach(x=>b.fuel-=num(x.amount));
+
+ data.income.forEach(x=>{
+  let a=x.allocations;
+
+  if(!a||typeof a!=='object'){
+   a=allocations(num(x.amount));
+  }
+
+  ['car','personal','free','gas'].forEach(k=>{
+   b[k]+=num(a[k]);
+  });
+ });
+
+ data.expenses.forEach(x=>{
+  const fund=b.hasOwnProperty(x.fund)?x.fund:'free';
+  b[fund]-=num(x.amount);
+ });
+
+ data.repairs.forEach(x=>{
+  b.car-=num(x.amount);
+ });
+
+ data.gasUses.forEach(x=>{
+  b.gas-=num(x.amount);
+ });
+
+ data.transfers.forEach(x=>{
+  if(b.hasOwnProperty(x.from))b[x.from]-=num(x.amount);
+  if(b.hasOwnProperty(x.to))b[x.to]+=num(x.amount);
+ });
+
+ data.cashOps.forEach(x=>{
+  const fund=b.hasOwnProperty(x.fund)?x.fund:'free';
+  b[fund]+=(x.direction==='in'?1:-1)*num(x.amount);
+ });
+
+ data.loans.forEach(x=>{
+  const fund=b.hasOwnProperty(x.fund)?x.fund:'free';
+  b[fund]+=(x.direction==='taken'?1:-1)*num(x.amount);
+ });
+
+ data.loanPayments.forEach(x=>{
+  const l=data.loans.find(y=>y.id===x.loanId);
+
+  if(l){
+   const fund=b.hasOwnProperty(l.fund)?l.fund:'free';
+   b[fund]+=(l.direction==='taken'?-1:1)*num(x.amount);
+  }
+ });
+
+ data.familyTransactions.forEach(x=>{
+  const fund=b.hasOwnProperty(x.fund)?x.fund:'free';
+  b[fund]+=(x.direction==='given'?-1:1)*num(x.amount);
+ });
+
+ data.fuelSavings.forEach(x=>{
+  b.free-=num(x.amount);
+  b.fuel+=num(x.amount);
+ });
+
+ data.fuelUses.forEach(x=>{
+  b.fuel-=num(x.amount);
+ });
+
  return b;
 }
-function memberName(id){return data.familyMembers.find(m=>m.id===id)?.name||'عضو فامیل'}
+
+function memberName(id){
+ return data.familyMembers.find(m=>m.id===id)?.name||'عضو فامیل';
+}
+
 function familyStats(id){
  const a=data.familyTransactions.filter(x=>x.memberId===id);
- const given=a.filter(x=>x.direction==='given').reduce((s,x)=>s+num(x.amount),0);
- const returned=a.filter(x=>x.direction==='returned').reduce((s,x)=>s+num(x.amount),0);
+
+ const given=a.filter(x=>x.direction==='given')
+  .reduce((s,x)=>s+num(x.amount),0);
+
+ const returned=a.filter(x=>x.direction==='returned')
+  .reduce((s,x)=>s+num(x.amount),0);
+
  return {given,returned,balance:given-returned};
 }
+
 const collections={
- income:'income',expense:'expenses',repair:'repairs',gas:'gasUses',transfer:'transfers',
- cash:'cashOps',loan:'loans',payment:'loanPayments',family:'familyTransactions',
- fuelSaving:'fuelSavings',fuelUse:'fuelUses'
+ income:'income',
+ expense:'expenses',
+ repair:'repairs',
+ gas:'gasUses',
+ transfer:'transfers',
+ cash:'cashOps',
+ loan:'loans',
+ payment:'loanPayments',
+ family:'familyTransactions',
+ fuelSaving:'fuelSavings',
+ fuelUse:'fuelUses'
 };
+
 function findRecord(type,id){
- const key=collections[type];return key?(data[key]||[]).find(x=>x.id===id):null;
+ if(type==='member'){
+  return data.familyMembers.find(x=>x.id===id)||null;
+ }
+
+ const key=collections[type];
+ return key?(data[key]||[]).find(x=>x.id===id):null;
 }
+
 function allRecords(){
  const a=[];
- const add=(arr,type,title,sign)=>arr.forEach(x=>a.push({...x,type,title:x.title||title,sign:typeof sign==='function'?sign(x):sign}));
- add(data.income,'income','درآمد',1);add(data.expenses,'expense','مصرف',-1);
- add(data.repairs,'repair','ترمیم موتر',-1);add(data.gasUses,'gas','مصرف گاز',-1);
- add(data.transfers,'transfer','انتقال',0);add(data.cashOps,'cash','داخل/خارج',x=>x.direction==='in'?1:-1);
- add(data.loans,'loan','قرضه',x=>x.direction==='taken'?1:-1);add(data.loanPayments,'payment','پرداخت قرضه',0);
+
+ const add=(arr,type,title,sign)=>{
+  arr.forEach(x=>a.push({
+   ...x,
+   type,
+   title:x.title||title,
+   sign:typeof sign==='function'?sign(x):sign
+  }));
+ };
+
+ add(data.income,'income','درآمد',1);
+ add(data.expenses,'expense','مصرف',-1);
+ add(data.repairs,'repair','ترمیم موتر',-1);
+ add(data.gasUses,'gas','مصرف گاز',-1);
+ add(data.transfers,'transfer','انتقال',0);
+ add(data.cashOps,'cash','داخل/خارج',x=>x.direction==='in'?1:-1);
+ add(data.loans,'loan','قرضه',x=>x.direction==='taken'?1:-1);
+ add(data.loanPayments,'payment','پرداخت قرضه',0);
  add(data.familyTransactions,'family','حساب فامیل',x=>x.direction==='given'?-1:1);
- add(data.fuelSavings,'fuelSaving','پس‌انداز تیل',0);add(data.fuelUses,'fuelUse','تیل‌گیری',-1);
+ add(data.fuelSavings,'fuelSaving','پس‌انداز تیل',0);
+ add(data.fuelUses,'fuelUse','تیل‌گیری',-1);
+
  return a.sort((x,y)=>dateMs(y.date)-dateMs(x.date));
 }
+
 function recordHTML(x){
- const icons={income:'＋',expense:'−',repair:'🔧',gas:'⛽',transfer:'⇄',cash:'↕',loan:'🤝',payment:'✓',family:'👥',fuelSaving:'⛽',fuelUse:'🚘'};
+ const icons={
+  income:'＋',expense:'−',repair:'🔧',gas:'⛽',
+  transfer:'⇄',cash:'↕',loan:'🤝',payment:'✓',
+  family:'👥',fuelSaving:'⛽',fuelUse:'🚘'
+ };
+
  const sign=x.sign>0?'+':x.sign<0?'−':'';
- const meta=(x.date||'')+(x.note?' • '+x.note:'')+(x.autoDaily?' • خودکار':'');
- const label=x.type==='expense'?fundName(x.fund||'free'):x.type==='family'?memberName(x.memberId):x.type==='fuelSaving'||x.type==='fuelUse'?fundName('fuel'):'';
+
+ const meta=(x.date||'')+
+  (x.note?' • '+x.note:'')+
+  (x.autoDaily?' • خودکار':'');
+
+ const label=x.type==='expense'
+  ?fundName(x.fund||'free')
+  :x.type==='family'
+  ?memberName(x.memberId)
+  :x.type==='fuelSaving'||x.type==='fuelUse'
+  ?fundName('fuel')
+  :'';
+
  return `<div class="record">
   <div class="r-icon">${icons[x.type]||'•'}</div>
-  <div class="r-main"><div class="r-title">${esc(x.title)}</div><div class="r-meta">${esc(meta)}</div>
+  <div class="r-main">
+   <div class="r-title">${esc(x.title)}</div>
+   <div class="r-meta">${esc(meta)}</div>
    <div class="record-actions">
     <button class="mini-btn" onclick="openForm('${x.type}','${x.id}')">ویرایش</button>
     <button class="mini-btn del" onclick="deleteRecord('${x.type}','${x.id}')">حذف</button>
     ${x.type==='loan'?`<button class="mini-btn" onclick="openForm('payment','${x.id}')">ثبت پرداخت</button>`:''}
    </div>
   </div>
-  <div class="r-value ${x.sign>0?'green':x.sign<0?'red':'gold'}">${sign}${fmt(x.amount)}
+  <div class="r-value ${x.sign>0?'green':x.sign<0?'red':'gold'}">
+   ${sign}${fmt(x.amount)}
    <div style="font-size:9px;color:var(--muted);margin-top:4px">${esc(label)}</div>
   </div>
  </div>`;
 }
+
 function renderHome(){
- const b=getBalances(),total=Object.values(b).reduce((s,v)=>s+v,0);
+ const b=getBalances();
+ const total=Object.values(b).reduce((s,v)=>s+v,0);
+
  document.getElementById('grandTotal').textContent=fmt(total);
- ['car','personal','free','gas','fuel'].forEach(k=>document.getElementById('bal'+k[0].toUpperCase()+k.slice(1)).textContent=fmt(b[k]));
+
+ ['car','personal','free','gas','fuel'].forEach(k=>{
+  const el=document.getElementById('bal'+k[0].toUpperCase()+k.slice(1));
+  if(el)el.textContent=fmt(b[k]);
+ });
+
  const rs=allRecords().filter(x=>x.date===today());
- document.getElementById('todayIncome').textContent=fmt(rs.filter(x=>x.type==='income').reduce((s,x)=>s+num(x.amount),0));
- document.getElementById('todayExpense').textContent=fmt(rs.filter(x=>['expense','repair','gas','fuelUse'].includes(x.type)).reduce((s,x)=>s+num(x.amount),0));
- const recent=allRecords().slice(0,6);document.getElementById('recentList').innerHTML=recent.length?recent.map(recordHTML).join(''):'<div class="empty">هنوز فعالیتی ثبت نشده است.</div>';
+
+ document.getElementById('todayIncome').textContent=
+  fmt(rs.filter(x=>x.type==='income').reduce((s,x)=>s+num(x.amount),0));
+
+ document.getElementById('todayExpense').textContent=
+  fmt(rs.filter(x=>['expense','repair','gas','fuelUse'].includes(x.type))
+  .reduce((s,x)=>s+num(x.amount),0));
+
+ const recent=allRecords().slice(0,6);
+
+ document.getElementById('recentList').innerHTML=
+  recent.length?recent.map(recordHTML).join(''):
+  '<div class="empty">هنوز فعالیتی ثبت نشده است.</div>';
 }
+
 function renderFamily(){
  const el=document.getElementById('familyList');
- el.innerHTML=data.familyMembers.length?data.familyMembers.map(m=>{
+
+ el.innerHTML=data.familyMembers.length?
+ data.familyMembers.map(m=>{
   const s=familyStats(m.id);
-  return `<div class="panel"><div class="row"><div class="member"><div class="avatar">${esc(m.name.slice(0,1))}</div><div><b style="font-size:12px">${esc(m.name)}</b><div class="small muted">${esc(m.phone||'بدون شماره')}</div></div></div><button class="btn secondary" onclick="openFamilyTransaction('${m.id}')">ثبت پول</button></div>
-   <div class="grid" style="margin-top:15px"><div><div class="small muted">پرداخت‌شده</div><b class="gold">${fmt(s.given)}</b></div><div><div class="small muted">برگشتی</div><b class="green">${fmt(s.returned)}</b></div><div><div class="small muted">باقی‌مانده</div><b class="red">${fmt(s.balance)}</b></div></div>
-   <div class="row" style="margin-top:12px"><span class="small muted">${esc(m.note||'')}</span><div><button class="mini-btn" onclick="openForm('member','${m.id}')">ویرایش</button> <button class="mini-btn del" onclick="deleteMember('${m.id}')">حذف</button></div></div></div>`;
- }).join(''):'<div class="panel empty">هنوز عضوی ثبت نشده است.</div>';
+
+  return `<div class="panel">
+   <div class="row">
+    <div class="member">
+     <div class="avatar">${esc((m.name||'').slice(0,1))}</div>
+     <div>
+      <b style="font-size:12px">${esc(m.name)}</b>
+      <div class="small muted">${esc(m.phone||'بدون شماره')}</div>
+     </div>
+    </div>
+    <button class="btn secondary" onclick="openFamilyTransaction('${m.id}')">ثبت پول</button>
+   </div>
+   <div class="grid" style="margin-top:15px">
+    <div><div class="small muted">پرداخت‌شده</div><b class="gold">${fmt(s.given)}</b></div>
+    <div><div class="small muted">برگشتی</div><b class="green">${fmt(s.returned)}</b></div>
+    <div><div class="small muted">باقی‌مانده</div><b class="red">${fmt(s.balance)}</b></div>
+   </div>
+   <div class="row" style="margin-top:12px">
+    <span class="small muted">${esc(m.note||'')}</span>
+    <div>
+     <button class="mini-btn" onclick="openForm('member','${m.id}')">ویرایش</button>
+     <button class="mini-btn del" onclick="deleteMember('${m.id}')">حذف</button>
+    </div>
+   </div>
+  </div>`;
+ }).join(''):
+ '<div class="panel empty">هنوز عضوی ثبت نشده است.</div>';
 }
+
 function inPeriod(x){
  if(reportPeriod==='all')return true;
- const t=dateMs(x.date),now=dateMs(today());if(!t)return false;
+
+ const t=dateMs(x.date),now=dateMs(today());
+ if(!t)return false;
+
  if(reportPeriod==='day')return x.date===today();
- if(reportPeriod==='month')return x.date.slice(0,7)===today().slice(0,7);
+
+ if(reportPeriod==='month')
+  return x.date.slice(0,7)===today().slice(0,7);
+
  return t>=now-6*86400000&&t<=now+86400000;
 }
+
 function renderReports(){
- const a=allRecords().filter(inPeriod),sum=t=>a.filter(x=>x.type===t).reduce((s,x)=>s+num(x.amount),0);
- [['repIncome','income'],['repExpense','expense'],['repGas','gas'],['repRepair','repair'],['repFuelSave','fuelSaving'],['repFuelUse','fuelUse']].forEach(([id,t])=>document.getElementById(id).textContent=fmt(sum(t)));
- const total=sum('income'),items=[['درآمد',total],['مصارف عادی',sum('expense')],['مصرف گاز',sum('gas')],['ترمیم موتر',sum('repair')],['پس‌انداز تیل',sum('fuelSaving')],['تیل‌گیری',sum('fuelUse')],['پرداخت به فامیل',sum('family')]];
- document.getElementById('reportDetails').innerHTML=items.map(([n,v])=>`<div class="bar-wrap"><div class="bar-label"><span>${n}</span><b>${fmt(v)}</b></div><div class="bar"><i style="width:${total?Math.min(100,v/total*100):0}%"></i></div></div>`).join('');
+ const a=allRecords().filter(inPeriod);
+
+ const sum=t=>a.filter(x=>x.type===t)
+  .reduce((s,x)=>s+num(x.amount),0);
+
+ [
+  ['repIncome','income'],
+  ['repExpense','expense'],
+  ['repGas','gas'],
+  ['repRepair','repair'],
+  ['repFuelSave','fuelSaving'],
+  ['repFuelUse','fuelUse']
+ ].forEach(([id,t])=>{
+  document.getElementById(id).textContent=fmt(sum(t));
+ });
+
+ const total=sum('income');
+
+ const items=[
+  ['درآمد',total],
+  ['مصارف عادی',sum('expense')],
+  ['مصرف گاز',sum('gas')],
+  ['ترمیم موتر',sum('repair')],
+  ['پس‌انداز تیل',sum('fuelSaving')],
+  ['تیل‌گیری',sum('fuelUse')],
+  ['پرداخت به فامیل',sum('family')]
+ ];
+
+ document.getElementById('reportDetails').innerHTML=
+  items.map(([n,v])=>`
+   <div class="bar-wrap">
+    <div class="bar-label"><span>${n}</span><b>${fmt(v)}</b></div>
+    <div class="bar"><i style="width:${total?Math.min(100,v/total*100):0}%"></i></div>
+   </div>
+  `).join('');
 }
+
 function renderHistory(){
  const q=(document.getElementById('historySearch')?.value||'').toLowerCase();
+
  const a=allRecords().filter(x=>{
-  let ok=historyFilter==='all'||(historyFilter==='fuel'?['fuelSaving','fuelUse'].includes(x.type):historyFilter==='loan'?['loan','payment'].includes(x.type):historyFilter==='family'?x.type==='family':x.type===historyFilter);
-  return ok&&(`${x.title} ${x.note||''} ${x.date||''} ${memberName(x.memberId||'')}`).toLowerCase().includes(q);
+  let ok=historyFilter==='all'||
+   (historyFilter==='fuel'?['fuelSaving','fuelUse'].includes(x.type):
+   historyFilter==='loan'?['loan','payment'].includes(x.type):
+   historyFilter==='family'?x.type==='family':
+   x.type===historyFilter);
+
+  return ok&&(
+   `${x.title} ${x.note||''} ${x.date||''} ${memberName(x.memberId||'')}`
+  ).toLowerCase().includes(q);
  });
- document.getElementById('historyList').innerHTML=a.length?a.map(recordHTML).join(''):'<div class="empty">موردی پیدا نشد.</div>';
+
+ document.getElementById('historyList').innerHTML=
+  a.length?a.map(recordHTML).join(''):
+  '<div class="empty">موردی پیدا نشد.</div>';
 }
+
 function renderAll(){
- renderHome();renderFamily();
- if(document.getElementById('page-reports').classList.contains('active'))renderReports();
- if(document.getElementById('page-history').classList.contains('active'))renderHistory();
+ try{
+  renderHome();
+  renderFamily();
+
+  if(document.getElementById('page-reports').classList.contains('active'))
+   renderReports();
+
+  if(document.getElementById('page-history').classList.contains('active'))
+   renderHistory();
+
+ }catch(error){
+  console.error('Rendering error:',error);
+  toast('در نمایش اطلاعات خطا رخ داد. اطلاعات ذخیره‌شده حذف نشده است.');
+ }
 }
+
 function showPage(p){
- document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));
- document.querySelectorAll('.nav [data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
- if(p==='family')renderFamily();if(p==='history')renderHistory();if(p==='reports')renderReports();
+ document.querySelectorAll('.page').forEach(x=>
+  x.classList.toggle('active',x.id==='page-'+p)
+ );
+
+ document.querySelectorAll('.nav [data-page]').forEach(x=>
+  x.classList.toggle('active',x.dataset.page===p)
+ );
+
+ if(p==='family')renderFamily();
+ if(p==='history')renderHistory();
+ if(p==='reports')renderReports();
 }
-document.querySelectorAll('.nav [data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
-document.getElementById('periodTabs').addEventListener('click',e=>{const b=e.target.closest('[data-period]');if(!b)return;reportPeriod=b.dataset.period;document.querySelectorAll('#periodTabs .tab').forEach(x=>x.classList.toggle('active',x===b));renderReports()});
-document.getElementById('historyTabs').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;historyFilter=b.dataset.filter;document.querySelectorAll('#historyTabs .tab').forEach(x=>x.classList.toggle('active',x===b));renderHistory()});
-function closeModal(){document.getElementById('modalBg').classList.remove('show');editing=null}
+
+document.querySelectorAll('.nav [data-page]').forEach(b=>
+ b.addEventListener('click',()=>showPage(b.dataset.page))
+);
+
+document.getElementById('periodTabs').addEventListener('click',e=>{
+ const b=e.target.closest('[data-period]');
+ if(!b)return;
+
+ reportPeriod=b.dataset.period;
+
+ document.querySelectorAll('#periodTabs .tab').forEach(x=>
+  x.classList.toggle('active',x===b)
+ );
+
+ renderReports();
+});
+
+document.getElementById('historyTabs').addEventListener('click',e=>{
+ const b=e.target.closest('[data-filter]');
+ if(!b)return;
+
+ historyFilter=b.dataset.filter;
+
+ document.querySelectorAll('#historyTabs .tab').forEach(x=>
+  x.classList.toggle('active',x===b)
+ );
+
+ renderHistory();
+});
+
+function closeModal(){
+ document.getElementById('modalBg').classList.remove('show');
+ editing=null;
+}
+
 function selectFunds(selected='free',includeGas=false){
- const keys=includeGas?['car','personal','free','gas','fuel']:['car','personal','free'];
- return `<label>صندوق</label><select name="fund">${keys.map(k=>`<option value="${k}" ${selected===k?'selected':''}>${fundName(k)}</option>`).join('')}</select>`;
+ const keys=includeGas?
+  ['car','personal','free','gas','fuel']:
+  ['car','personal','free'];
+
+ return `<label>صندوق</label><select name="fund">
+  ${keys.map(k=>`<option value="${k}" ${selected===k?'selected':''}>${fundName(k)}</option>`).join('')}
+ </select>`;
 }
+
 function openForm(type,id=null){
- formType=type;editing=id?{type,id}:null;
+ formType=type;
+ editing=id?{type,id}:null;
+
  let old=id?findRecord(type,id):null;
+
  if(type==='payment'&&id&&!old)old={loanId:id};
- const titles={income:'ثبت درآمد روزانه',expense:'ثبت مصرف عادی',gas:'ثبت مصرف اضافی گاز',repair:'ثبت ترمیم موتر',transfer:'انتقال میان صندوق‌ها',cash:'ثبت پول داخل یا خارج',loan:'ثبت قرضه',payment:'ثبت پرداخت قرضه',member:old?'ویرایش عضو فامیل':'افزودن عضو فامیل',family:'ثبت پول حساب فامیل',fuelUse:'ثبت تیل‌گیری',fuelSaving:'ویرایش پس‌انداز روزانه تیل'};
+
+ const titles={
+  income:'ثبت درآمد روزانه',
+  expense:'ثبت مصرف عادی',
+  gas:'ثبت مصرف اضافی گاز',
+  repair:'ثبت ترمیم موتر',
+  transfer:'انتقال میان صندوق‌ها',
+  cash:'ثبت پول داخل یا خارج',
+  loan:'ثبت قرضه',
+  payment:'ثبت پرداخت قرضه',
+  member:old?'ویرایش عضو فامیل':'افزودن عضو فامیل',
+  family:'ثبت پول حساب فامیل',
+  fuelUse:'ثبت تیل‌گیری',
+  fuelSaving:'ویرایش پس‌انداز روزانه تیل'
+ };
+
  document.getElementById('modalTitle').textContent=titles[type]||'ثبت اطلاعات';
- const date=old?.date||today(),amount=old?.amount??'',note=old?.note||'';
+
+ const date=old?.date||today();
+ const amount=old?.amount??'';
+ const note=old?.note||'';
+
  const dateField=`<label>تاریخ هجری شمسی</label><input name="date" value="${esc(date)}" placeholder="1405/08/06" required>`;
+
  const amountField=`<label>مبلغ (افغانی)</label><input name="amount" type="number" min="1" step="1" value="${amount}" placeholder="مثلاً 500" required>`;
+
  const noteField=`<label>یادداشت</label><textarea name="note">${esc(note)}</textarea>`;
+
  let body='';
- if(type==='income')body=amountField+dateField+noteField+'<div class="notice" style="margin-top:12px">از درآمد جدید، ابتدا ۲۰۰ افغانی به حساب گاز اختصاص می‌یابد؛ باقی‌مانده میان سه صندوق تقسیم می‌شود.</div>';
- if(type==='expense')body=amountField+selectFunds(old?.fund||'free')+`<label>عنوان مصرف</label><input name="title" value="${esc(old?.title||'مصرف عادی')}" required>`+dateField+noteField;
- if(type==='gas')body=amountField+`<div class="notice">موجودی حساب گاز: ${fmt(getBalances().gas)} افغانی.</div>`+dateField+noteField;
- if(type==='repair')body=amountField+`<label>عنوان ترمیم</label><input name="title" value="${esc(old?.title||'ترمیم موتر')}" required>`+dateField+noteField;
- if(type==='transfer')body=amountField+`<label>از صندوق</label><select name="from">${['car','personal','free','gas','fuel'].map(k=>`<option value="${k}" ${old?.from===k?'selected':''}>${fundName(k)}</option>`).join('')}</select><label>به صندوق</label><select name="to">${['car','personal','free','gas','fuel'].map(k=>`<option value="${k}" ${old?.to===k?'selected':''}>${fundName(k)}</option>`).join('')}</select>`+dateField+noteField;
- if(type==='cash')body=amountField+`<label>نوع عملیات</label><select name="direction"><option value="in" ${old?.direction!=='out'?'selected':''}>پول داخل صندوق</option><option value="out" ${old?.direction==='out'?'selected':''}>پول خارج از صندوق</option></select>`+selectFunds(old?.fund||'free')+`<label>عنوان</label><input name="title" value="${esc(old?.title||'پول نقدی')}">`+dateField+noteField;
- if(type==='loan')body=amountField+`<label>نوع قرضه</label><select name="direction"><option value="taken" ${old?.direction!=='given'?'selected':''}>قرض گرفته‌ام</option><option value="given" ${old?.direction==='given'?'selected':''}>قرض داده‌ام</option></select>`+selectFunds(old?.fund||'free')+`<label>نام شخص</label><input name="person" value="${esc(old?.person||'')}">`+dateField+noteField;
+
+ if(type==='income')
+  body=amountField+dateField+noteField+
+  '<div class="notice" style="margin-top:12px">از درآمد جدید، ابتدا ۲۰۰ افغانی به حساب گاز اختصاص می‌یابد؛ باقی‌مانده میان سه صندوق تقسیم می‌شود.</div>';
+
+ if(type==='expense')
+  body=amountField+selectFunds(old?.fund||'free')+
+  `<label>عنوان مصرف</label><input name="title" value="${esc(old?.title||'مصرف عادی')}" required>`+
+  dateField+noteField;
+
+ if(type==='gas')
+  body=amountField+
+  `<div class="notice">موجودی حساب گاز: ${fmt(getBalances().gas)} افغانی.</div>`+
+  dateField+noteField;
+
+ if(type==='repair')
+  body=amountField+
+  `<label>عنوان ترمیم</label><input name="title" value="${esc(old?.title||'ترمیم موتر')}" required>`+
+  dateField+noteField;
+
+ if(type==='transfer')
+  body=amountField+
+  `<label>از صندوق</label><select name="from">${['car','personal','free','gas','fuel'].map(k=>`<option value="${k}" ${old?.from===k?'selected':''}>${fundName(k)}</option>`).join('')}</select>`+
+  `<label>به صندوق</label><select name="to">${['car','personal','free','gas','fuel'].map(k=>`<option value="${k}" ${old?.to===k?'selected':''}>${fundName(k)}</option>`).join('')}</select>`+
+  dateField+noteField;
+
+ if(type==='cash')
+  body=amountField+
+  `<label>نوع عملیات</label><select name="direction"><option value="in" ${old?.direction!=='out'?'selected':''}>پول داخل صندوق</option><option value="out" ${old?.direction==='out'?'selected':''}>پول خارج از صندوق</option></select>`+
+  selectFunds(old?.fund||'free')+
+  `<label>عنوان</label><input name="title" value="${esc(old?.title||'پول نقدی')}">`+
+  dateField+noteField;
+
+ if(type==='loan')
+  body=amountField+
+  `<label>نوع قرضه</label><select name="direction"><option value="taken" ${old?.direction!=='given'?'selected':''}>قرض گرفته‌ام</option><option value="given" ${old?.direction==='given'?'selected':''}>قرض داده‌ام</option></select>`+
+  selectFunds(old?.fund||'free')+
+  `<label>نام شخص</label><input name="person" value="${esc(old?.person||'')}">`+
+  dateField+noteField;
+
  if(type==='payment'){
   const loanId=old?.loanId||(data.loans.some(l=>l.id===id)?id:'');
-  body=`<label>قرضه مربوط</label><select name="loanId" required>${data.loans.map(l=>`<option value="${l.id}" ${loanId===l.id?'selected':''}>${esc(l.person||l.title)} (${l.direction==='taken'?'قرض گرفته':'قرض داده'})</option>`).join('')}</select>`+amountField+dateField+noteField;
+
+  body=`<label>قرضه مربوط</label><select name="loanId" required>${data.loans.map(l=>`<option value="${l.id}" ${loanId===l.id?'selected':''}>${esc(l.person||l.title)} (${l.direction==='taken'?'قرض گرفته':'قرض داده'})</option>`).join('')}</select>`+
+  amountField+dateField+noteField;
  }
- if(type==='member')body=`<label>نام عضو فامیل</label><input name="name" value="${esc(old?.name||'')}" required><label>شماره تماس</label><input name="phone" value="${esc(old?.phone||'')}"><label>یادداشت</label><textarea name="note">${esc(old?.note||'')}</textarea>`;
- if(type==='family')body=`<label>عضو فامیل</label><select name="memberId">${data.familyMembers.map(m=>`<option value="${m.id}" ${old?.memberId===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select><label>نوع عملیات</label><select name="direction"><option value="given" ${old?.direction!=='returned'?'selected':''}>پول به عضو پرداخت کردم</option><option value="returned" ${old?.direction==='returned'?'selected':''}>عضو پول را پس داد</option></select>`+amountField+selectFunds(old?.fund||'free')+dateField+noteField;
- if(type==='fuelUse')body=amountField+`<div class="notice">موجودی صندوق تیل: ${fmt(getBalances().fuel)} افغانی.</div>`+dateField+noteField;
- if(type==='fuelSaving')body=amountField+dateField+noteField+'<div class="notice">این مورد از پول آزاد به صندوق تیل منتقل می‌شود.</div>';
- document.getElementById('modalBody').innerHTML=`<form id="entryForm">${body}<button class="btn full" type="submit">${old?'ذخیره تغییرات':'ذخیره اطلاعات'}</button></form>`;
+
+ if(type==='member')
+  body=`<label>نام عضو فامیل</label><input name="name" value="${esc(old?.name||'')}" required><label>شماره تماس</label><input name="phone" value="${esc(old?.phone||'')}"><label>یادداشت</label><textarea name="note">${esc(old?.note||'')}</textarea>`;
+
+ if(type==='family')
+  body=`<label>عضو فامیل</label><select name="memberId">${data.familyMembers.map(m=>`<option value="${m.id}" ${old?.memberId===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select><label>نوع عملیات</label><select name="direction"><option value="given" ${old?.direction!=='returned'?'selected':''}>پول به عضو پرداخت کردم</option><option value="returned" ${old?.direction==='returned'?'selected':''}>عضو پول را پس داد</option></select>`+
+  amountField+selectFunds(old?.fund||'free')+dateField+noteField;
+
+ if(type==='fuelUse')
+  body=amountField+
+  `<div class="notice">موجودی صندوق تیل: ${fmt(getBalances().fuel)} افغانی.</div>`+
+  dateField+noteField;
+
+ if(type==='fuelSaving')
+  body=amountField+dateField+noteField+
+  '<div class="notice">این مورد از پول آزاد به صندوق تیل منتقل می‌شود.</div>';
+
+ document.getElementById('modalBody').innerHTML=
+  `<form id="entryForm">${body}<button class="btn full" type="submit">${old?'ذخیره تغییرات':'ذخیره اطلاعات'}</button></form>`;
+
  document.getElementById('modalBg').classList.add('show');
+
  document.getElementById('entryForm').addEventListener('submit',submitForm);
 }
+
 function submitForm(e){
- e.preventDefault();const v=Object.fromEntries(new FormData(e.target).entries()),n=num(v.amount),date=v.date||today();
- if(formType!=='member'&&(!n||n<=0)){toast('مبلغ را درست وارد کنید');return}
- if(formType==='member'){
-  if(!v.name?.trim()){toast('نام عضو را وارد کنید');return}
-  const old=editing?findRecord('member',editing.id):null;
-  if(old)Object.assign(old,{name:v.name.trim(),phone:v.phone||'',note:v.note||''});
-  else data.familyMembers.push({id:uid(),name:v.name.trim(),phone:v.phone||'',note:v.note||''});
-  save();closeModal();toast('اطلاعات عضو ذخیره شد');return;
+ e.preventDefault();
+
+ const v=Object.fromEntries(new FormData(e.target).entries());
+ const n=num(v.amount);
+ const date=v.date||today();
+
+ if(formType!=='member'&&(!n||n<=0)){
+  toast('مبلغ را درست وارد کنید');
+  return;
  }
- if(formType==='family'&&!v.memberId){toast('ابتدا عضو فامیل ثبت کنید');return}
- if(formType==='payment'&&!v.loanId){toast('قرضه را انتخاب کنید');return}
- const collection=collections[formType],old=editing?findRecord(formType,editing.id):null;
- const item={...v,id:old?.id||uid(),amount:n,date,note:v.note||''};
- if(formType==='income'){item.allocations=allocations(n);item.title='درآمد روزانه'}
+
+ if(formType==='member'){
+  const old=editing?findRecord('member',editing.id):null;
+
+  if(!v.name?.trim()){
+   toast('نام عضو را وارد کنید');
+   return;
+  }
+
+  if(old){
+   Object.assign(old,{
+    name:v.name.trim(),
+    phone:v.phone||'',
+    note:v.note||''
+   });
+  }else{
+   data.familyMembers.push({
+    id:uid(),
+    name:v.name.trim(),
+    phone:v.phone||'',
+    note:v.note||''
+   });
+  }
+
+  if(save()){
+   closeModal();
+   toast('اطلاعات عضو ذخیره شد');
+  }
+  return;
+ }
+
+ if(formType==='family'&&!v.memberId){
+  toast('ابتدا عضو فامیل ثبت کنید');
+  return;
+ }
+
+ if(formType==='payment'&&!v.loanId){
+  toast('قرضه را انتخاب کنید');
+  return;
+ }
+
+ const collection=collections[formType];
+ const old=editing?findRecord(formType,editing.id):null;
+
+ const item={
+  ...v,
+  id:old?.id||uid(),
+  amount:n,
+  date,
+  note:v.note||''
+ };
+
+ if(formType==='income'){
+  item.allocations=allocations(n);
+  item.title='درآمد روزانه';
+ }
+
  if(formType==='expense')item.title=v.title||'مصرف';
  if(formType==='gas')item.title='مصرف اضافی گاز';
  if(formType==='repair')item.title=v.title||'ترمیم موتر';
+
  if(formType==='transfer'){
-  if(v.from===v.to){toast('صندوق‌ها باید متفاوت باشند');return}
+  if(v.from===v.to){
+   toast('صندوق‌ها باید متفاوت باشند');
+   return;
+  }
+
   const available=getBalances()[v.from]+(old?.amount||0);
-  if(n>available){toast('موجودی صندوق مبدا کافی نیست');return}
+
+  if(n>available){
+   toast('موجودی صندوق مبدا کافی نیست');
+   return;
+  }
+
   item.title='انتقال پول';
  }
- if(formType==='expense'&&n>getBalances()[v.fund]+(old?.amount||0)){toast('موجودی صندوق کافی نیست');return}
- if(formType==='repair'&&n>getBalances().car+(old?.amount||0)){toast('موجودی صندوق موتر کافی نیست');return}
- if(formType==='gas'&&n>getBalances().gas+(old?.amount||0)){toast('موجودی حساب گاز کافی نیست');return}
- if(formType==='cash'){item.title=v.title||'پول نقدی';if(v.direction==='out'&&n>getBalances()[v.fund]+(old?.amount||0)){toast('موجودی صندوق کافی نیست');return}}
- if(formType==='loan'){item.title=(v.direction==='taken'?'قرض گرفته از ':'قرض داده به ')+(v.person||'شخص')}
- if(formType==='family'){
-  item.title=v.direction==='given'?'پرداخت به '+memberName(v.memberId):'برگشت پول از '+memberName(v.memberId);
-  if(v.direction==='given'&&n>getBalances()[v.fund]+(old?.amount||0)){toast('موجودی صندوق کافی نیست');return}
-  const s=familyStats(v.memberId),oldReturn=old?.direction==='returned'?old.amount:0;
-  if(v.direction==='returned'&&n>s.balance+oldReturn){toast('مبلغ برگشتی بیشتر از باقی‌مانده است');return}
+
+ if(formType==='expense'&&n>getBalances()[v.fund]+(old?.amount||0)){
+  toast('موجودی صندوق کافی نیست');
+  return;
  }
+
+ if(formType==='repair'&&n>getBalances().car+(old?.amount||0)){
+  toast('موجودی صندوق موتر کافی نیست');
+  return;
+ }
+
+ if(formType==='gas'&&n>getBalances().gas+(old?.amount||0)){
+  toast('موجودی حساب گاز کافی نیست');
+  return;
+ }
+
+ if(formType==='cash'){
+  item.title=v.title||'پول نقدی';
+
+  if(v.direction==='out'&&n>getBalances()[v.fund]+(old?.amount||0)){
+   toast('موجودی صندوق کافی نیست');
+   return;
+  }
+ }
+
+ if(formType==='loan'){
+  item.title=(v.direction==='taken'?'قرض گرفته از ':'قرض داده به ')+(v.person||'شخص');
+ }
+
+ if(formType==='family'){
+  item.title=v.direction==='given'
+   ?'پرداخت به '+memberName(v.memberId)
+   :'برگشت پول از '+memberName(v.memberId);
+
+  if(v.direction==='given'&&n>getBalances()[v.fund]+(old?.amount||0)){
+   toast('موجودی صندوق کافی نیست');
+   return;
+  }
+
+  const s=familyStats(v.memberId);
+  const oldReturn=old?.direction==='returned'?old.amount:0;
+
+  if(v.direction==='returned'&&n>s.balance+oldReturn){
+   toast('مبلغ برگشتی بیشتر از باقی‌مانده است');
+   return;
+  }
+ }
+
  if(formType==='payment'){
-  const loan=data.loans.find(l=>l.id===v.loanId);if(!loan){toast('قرضه پیدا نشد');return}
-  const paid=data.loanPayments.filter(p=>p.loanId===v.loanId&&p.id!==old?.id).reduce((s,p)=>s+num(p.amount),0);
+  const loan=data.loans.find(l=>l.id===v.loanId);
+
+  if(!loan){
+   toast('قرضه پیدا نشد');
+   return;
+  }
+
+  const paid=data.loanPayments
+   .filter(p=>p.loanId===v.loanId&&p.id!==old?.id)
+   .reduce((s,p)=>s+num(p.amount),0);
+
   const remaining=num(loan.amount)-paid;
-  if(n>remaining){toast('مبلغ پرداخت بیشتر از باقی‌مانده قرضه است');return}
+
+  if(n>remaining){
+   toast('مبلغ پرداخت بیشتر از باقی‌مانده قرضه است');
+   return;
+  }
+
   item.title='پرداخت قرضه: '+(loan.person||'شخص');
   item.fund=loan.fund||'free';
  }
- if(formType==='fuelUse'){item.title='تیل‌گیری';if(n>getBalances().fuel+(old?.amount||0)){toast('موجودی صندوق تیل کافی نیست');return}}
- if(formType==='fuelSaving'){item.title=old?.title||'پس‌انداز روزانه تیل';item.autoDaily=old?.autoDaily||false;item.day=old?.day||''}
+
+ if(formType==='fuelUse'){
+  item.title='تیل‌گیری';
+
+  if(n>getBalances().fuel+(old?.amount||0)){
+   toast('موجودی صندوق تیل کافی نیست');
+   return;
+  }
+ }
+
+ if(formType==='fuelSaving'){
+  item.title=old?.title||'پس‌انداز روزانه تیل';
+  item.autoDaily=old?.autoDaily||false;
+  item.day=old?.day||'';
+ }
+
+ if(!collection||!Array.isArray(data[collection])){
+  toast('خطا در نوع ثبت اطلاعات');
+  return;
+ }
+
  if(old){
-  const idx=data[collection].findIndex(x=>x.id===old.id);if(idx>=0)data[collection][idx]=item;
- }else data[collection].push(item);
- save();closeModal();toast(old?'تغییرات ذخیره شد':'اطلاعات ذخیره شد');
+  const idx=data[collection].findIndex(x=>x.id===old.id);
+  if(idx>=0)data[collection][idx]=item;
+ }else{
+  data[collection].push(item);
+ }
+
+ if(save()){
+  closeModal();
+  toast(old?'تغییرات ذخیره شد':'اطلاعات ذخیره شد');
+ }
 }
+
 function openFamilyTransaction(id){
- if(!data.familyMembers.length){toast('ابتدا عضو فامیل ثبت کنید');return}
- openForm('family');setTimeout(()=>{const s=document.querySelector('[name="memberId"]');if(s)s.value=id},0);
+ if(!data.familyMembers.length){
+  toast('ابتدا عضو فامیل ثبت کنید');
+  return;
+ }
+
+ openForm('family');
+
+ setTimeout(()=>{
+  const s=document.querySelector('[name="memberId"]');
+  if(s)s.value=id;
+ },0);
 }
+
 function deleteRecord(type,id){
- const key=collections[type];if(!key)return;
+ const key=collections[type];
+ if(!key)return;
+
  if(type==='loan'&&data.loanPayments.some(p=>p.loanId===id)){
   if(!confirm('این قرضه پرداخت دارد. با حذف قرضه، تمام پرداخت‌های مربوط به آن نیز حذف می‌شوند. ادامه می‌دهید؟'))return;
+
   data.loanPayments=data.loanPayments.filter(p=>p.loanId!==id);
+
  }else if(type==='fuelSaving'&&findRecord(type,id)?.autoDaily){
   if(!confirm('این پس‌انداز روزانه حذف شود؟ مبلغ آن دوباره به پول آزاد برمی‌گردد.'))return;
- }else if(!confirm('این ثبت حذف شود؟ موجودی صندوق‌ها دوباره محاسبه می‌شود.'))return;
+
+ }else if(!confirm('این ثبت حذف شود؟ موجودی صندوق‌ها دوباره محاسبه می‌شود.')){
+  return;
+ }
+
  data[key]=data[key].filter(x=>x.id!==id);
- save();toast('ثبت حذف شد');
+
+ if(save())toast('ثبت حذف شد');
 }
+
 function deleteMember(id){
  if(!confirm('عضو و تمام تراکنش‌های مربوط به او حذف شود؟'))return;
+
  data.familyTransactions=data.familyTransactions.filter(x=>x.memberId!==id);
  data.familyMembers=data.familyMembers.filter(x=>x.id!==id);
- save();toast('عضو و حساب‌های مربوط حذف شد');
+
+ if(save())toast('عضو و حساب‌های مربوط حذف شد');
 }
-function renderWeekdaySettings(){document.querySelectorAll('#weekdaySettings input').forEach(c=>c.checked=data.weekendDays.includes(Number(c.value)))}
+
+function renderWeekdaySettings(){
+ document.querySelectorAll('#weekdaySettings input').forEach(c=>{
+  c.checked=data.weekendDays.includes(Number(c.value));
+ });
+}
+
 function saveWeekdays(){
- data.weekendDays=[...document.querySelectorAll('#weekdaySettings input:checked')].map(x=>Number(x.value));
+ data.weekendDays=[
+  ...document.querySelectorAll('#weekdaySettings input:checked')
+ ].map(x=>Number(x.value));
+
  data.gasUses=data.gasUses.filter(x=>!(x.autoDaily&&isHoliday(x.date)));
- save();toast('روزهای رخصتی ذخیره شد');
+
+ if(save())toast('روزهای رخصتی ذخیره شد');
 }
+
 function setAttendance(status){
  const date=document.getElementById('attendanceDate').value.trim();
- if(!/^\d{4}\/\d{2}\/\d{2}$/.test(date)){toast('تاریخ را به شکل 1405/08/06 وارد کنید');return}
+
+ if(!/^\d{4}\/\d{2}\/\d{2}$/.test(date)){
+  toast('تاریخ را به شکل 1405/08/06 وارد کنید');
+  return;
+ }
+
  data.attendance[date]=status;
- if(status!=='present')data.gasUses=data.gasUses.filter(x=>!(x.autoDaily&&x.date===date));
- else if(!data.weekendDays.includes(weekdayForSolar(date)))addDailyGas(date);
- save();
- const names={present:'حاضر بودی',absent:'عدم حضور ثبت شد',holiday:'رخصتی ثبت شد'};
- document.getElementById('attendanceStatus').textContent=names[status]+' برای '+date;toast(names[status]);
+
+ if(status!=='present'){
+  data.gasUses=data.gasUses.filter(x=>!(x.autoDaily&&x.date===date));
+ }else if(!data.weekendDays.includes(weekdayForSolar(date))){
+  addDailyGas(date);
+ }
+
+ if(save()){
+  const names={
+   present:'حاضر بودی',
+   absent:'عدم حضور ثبت شد',
+   holiday:'رخصتی ثبت شد'
+  };
+
+  document.getElementById('attendanceStatus').textContent=
+   names[status]+' برای '+date;
+
+  toast(names[status]);
+ }
 }
+
 function backup(){
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='hamrah-motor-backup-'+today().replaceAll('/','-')+'.json';a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);toast('فایل پشتیبان آماده شد');
+ try{
+  const blob=new Blob(
+   [JSON.stringify(data,null,2)],
+   {type:'application/json'}
+  );
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+
+  a.href=url;
+  a.download='hamrah-motor-backup-'+today().replaceAll('/','-')+'.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast('فایل پشتیبان آماده شد');
+
+ }catch(error){
+  console.error(error);
+  toast('ساخت فایل پشتیبان ناموفق بود');
+ }
 }
+
 function restoreBackup(e){
- const file=e.target.files[0];if(!file)return;
+ const file=e.target.files[0];
+ if(!file)return;
+
  const r=new FileReader();
+
  r.onload=()=>{
   try{
-   const x=JSON.parse(r.result);if(!x||!Array.isArray(x.income))throw Error();
-   data={...defaults(),...x};
-   ['income','expenses','repairs','transfers','cashOps','loans','loanPayments','gasUses','fuelSavings','fuelUses','familyMembers','familyTransactions'].forEach(k=>data[k]=Array.isArray(x[k])?x[k]:[]);
-   data.attendance=x.attendance||{};data.weekendDays=Array.isArray(x.weekendDays)?x.weekendDays:[5];
-   save();toast('پشتیبان بازیابی شد');
-  }catch(err){toast('فایل پشتیبان معتبر نیست')}
+   const x=JSON.parse(r.result);
+
+   if(!x||typeof x!=='object'||!Array.isArray(x.income)){
+    throw new Error('Invalid backup');
+   }
+
+   const restored=normalizeData(x);
+   const previous=localStorage.getItem(STORAGE_KEY);
+
+   if(previous){
+    localStorage.setItem(RECOVERY_KEY,previous);
+   }
+
+   const serialized=JSON.stringify(restored);
+   localStorage.setItem(STORAGE_KEY,serialized);
+
+   if(localStorage.getItem(STORAGE_KEY)!==serialized){
+    throw new Error('Verification failed');
+   }
+
+   data=restored;
+   storageError=false;
+
+   renderAll();
+   renderWeekdaySettings();
+   toast('پشتیبان با موفقیت بازیابی شد');
+
+  }catch(err){
+   console.error(err);
+   toast('فایل پشتیبان معتبر نیست یا ذخیره نشد');
+  }
  };
- r.readAsText(file);e.target.value='';
+
+ r.readAsText(file);
+ e.target.value='';
 }
-ensureDailyGas();
-addDailyFuel();
-localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
-document.getElementById('today').textContent=today();
-document.getElementById('attendanceDate').value=today();
-renderWeekdaySettings();renderAll();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(console.error));
-</script>
+
+/* آغاز امن برنامه */
+
+function initializeApp(){
+ try{
+  document.getElementById('today').textContent=today();
+  document.getElementById('attendanceDate').value=today();
+
+  renderWeekdaySettings();
+
+  if(!storageError){
+   ensureDailyGas();
+   addDailyFuel();
+
+   /*
+    * ذخیره اولیه فقط وقتی انجام می‌شود که اطلاعات اصلی
+    * با موفقیت خوانده شده باشد.
+    */
+   save();
+  }else{
+   toast('خطا در خواندن اطلاعات. اطلاعات قبلی بازنویسی نشده است.');
+  }
+
+  renderAll();
+
+  if('serviceWorker' in navigator){
+   window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js')
+     .catch(error=>console.error('Service worker:',error));
+   });
+  }
+
+ }catch(error){
+  console.error('Initialization error:',error);
+  toast('در آغاز برنامه خطا رخ داد. اطلاعات قبلی محفوظ است.');
+ }
+}
+
+initializeApp();
+
 </body>
 </html>
