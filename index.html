@@ -1,1374 +1,813 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071910">
-<meta name="description" content="همراه موتر؛ سیستم حرفه‌ای مدیریت مالی">
-<link rel="manifest" href="./manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="همراه موتر">
 <title>همراه موتر | مدیریت مالی</title>
 <style>
-:root{
- --bg:#071710;--surface:#10291e;--surface2:#17392a;--line:#315440;
- --gold:#d8b56c;--gold2:#f2dfac;--green:#63d6a0;--red:#ff8585;
- --blue:#83c3f5;--purple:#b7a1f4;--text:#f4f5ef;--muted:#91a99a;
- --shadow:0 18px 45px #0005;
-}
+:root{--bg:#071910;--panel:#0d241b;--panel2:#102c21;--line:#244637;--gold:#d8b56a;--gold2:#f0d99b;--text:#f4f1e8;--muted:#9fb3a7;--green:#4fc18b;--red:#e57d78;--blue:#82b8dc;--shadow:0 14px 38px #0005}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
- margin:0;min-height:100vh;padding:0 0 calc(100px + env(safe-area-inset-bottom));
- color:var(--text);font-family:Tahoma,Arial,sans-serif;
- background:radial-gradient(ellipse at 85% -5%,#28553a 0,transparent 31%),radial-gradient(ellipse at 0% 55%,#153a29 0,transparent 27%),var(--bg)
-}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}button:active{transform:scale(.97)}
-header{max-width:1050px;margin:auto;padding:20px 17px 13px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:49px;height:49px;display:grid;place-items:center;border-radius:17px;color:#17251a;font-size:24px;font-weight:900;background:linear-gradient(145deg,#fff1c5,#d7b36b 55%,#987039);box-shadow:0 8px 26px #d9b66c3b}
-.brand h1{font-size:18px;font-weight:900;margin:0}.brand p{font-size:10px;color:var(--muted);margin:3px 0 0}
-.date-pill{border:1px solid #8b7446;background:#d8b56c12;color:var(--gold2);padding:8px 11px;border-radius:30px;font-size:10px;white-space:nowrap}
-main{max-width:1050px;margin:auto;padding:0 14px}
-.page{display:none;animation:pageIn .25s ease}.page.active{display:block}
-@keyframes pageIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-.hero{position:relative;overflow:hidden;border:1px solid #a98a4d88;border-radius:29px;padding:22px 20px;margin:7px 0 17px;background:radial-gradient(circle at 90% 0%,#d9b66c25,transparent 34%),linear-gradient(135deg,#214b34,#10291d 55%,#2b2a1d);box-shadow:var(--shadow)}
-.hero-top{display:flex;justify-content:space-between;align-items:center}.eyebrow{font-size:11px;color:#d5e1d5}
-.hero-icon{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;color:var(--gold2);background:#f0d99a17;border:1px solid #f0d99a35;font-size:18px}
-.total{font-size:36px;font-weight:900;margin:10px 0 0;color:#fff}.unit{font-size:10px;color:var(--gold2)}
-.hero-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.mini-stat{padding:9px 12px;border-radius:13px;background:#07180f75;border:1px solid #ffffff17;color:#e8eadf;font-size:10px}
-.mini-stat b{color:var(--gold2);margin-right:4px}
-.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:23px 2px 12px}
-.section-head h2{font-size:14px;margin:0;font-weight:900}.hint{font-size:10px;color:var(--muted)}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,#1b4933 0,transparent 38%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;padding-bottom:90px}
+header{padding:calc(18px + env(safe-area-inset-top)) 18px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff12;background:#071910d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#f1d99a,#a77b34);color:#17251b;display:grid;place-items:center;font-size:23px;font-weight:900;box-shadow:0 5px 18px #d8b56a33}
+.brand h1{font-size:17px;margin:0;color:var(--gold2)}
+.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.top-date{font-size:11px;color:var(--muted);text-align:left}
+main{max-width:760px;margin:auto;padding:17px 14px 30px}
+.welcome{display:flex;justify-content:space-between;align-items:end;margin:6px 2px 15px}
+.welcome h2{font-size:20px;margin:0 0 5px}
+.welcome p{margin:0;color:var(--muted);font-size:12px}
+.status{font-size:10px;color:var(--green);border:1px solid #4fc18b44;border-radius:20px;padding:6px 9px}
+.total-card{padding:20px;border:1px solid #cba65b55;border-radius:22px;background:linear-gradient(130deg,#1c3c2b,#10291e 60%,#183725);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.total-card:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #d8b56a22;border-radius:50%;left:-65px;top:-80px;box-shadow:0 0 0 18px #d8b56a08,0 0 0 38px #d8b56a06}
+.total-label{font-size:12px;color:#d6d2c4}
+.total-number{font-size:32px;font-weight:800;color:var(--gold2);margin:8px 0 4px;direction:ltr;text-align:right;letter-spacing:.5px}
+.total-foot{font-size:11px;color:#a9c0b0}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:23px 2px 11px}
+.section-head h3{font-size:14px;margin:0}
+.section-head span{font-size:10px;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card{min-width:0;padding:15px;border:1px solid #315440;border-radius:21px;background:linear-gradient(145deg,#17392add,#10271ddd);box-shadow:0 9px 26px #0002;position:relative;overflow:hidden}
-.wallet:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;left:-40px;bottom:-50px;background:#d8b56c0b}
-.w-title{font-size:11px;color:#b0c2b4;display:flex;gap:7px;align-items:center}
-.w-amount{font-size:22px;font-weight:900;margin:12px 0 4px;overflow-wrap:anywhere}.w-note{font-size:9px;color:var(--muted)}
-.gold{color:var(--gold2)}.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}.purple{color:var(--purple)}
-.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-.action{min-height:88px;padding:12px 5px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;border-radius:19px;border:1px solid #315440;color:var(--text);background:linear-gradient(145deg,#193c2b,#10271c);font-size:10px;box-shadow:0 8px 20px #0002;transition:.2s}
-.action:hover{border-color:#b99859;background:#244833}
-.ico{width:35px;height:35px;border-radius:12px;display:grid;place-items:center;color:var(--gold2);background:#d8b56c18;border:1px solid #d8b56c25;font-size:19px}
-.panel{padding:15px;margin-bottom:11px;border-radius:22px;border:1px solid #2d4c39;background:linear-gradient(145deg,#153526,#0e251a);box-shadow:0 8px 24px #0002}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}.small{font-size:10px}
-.list{display:flex;flex-direction:column;gap:9px}
-.record{display:flex;align-items:center;gap:9px;padding:12px;border:1px solid #294536;border-radius:17px;background:linear-gradient(120deg,#10291d,#0c2117)}
-.r-icon{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#294b37,#1a3527);border:1px solid #49634b;font-size:17px}
-.r-main{flex:1;min-width:0}.r-title{font-size:11px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.r-meta{font-size:9px;color:var(--muted);margin-top:5px;line-height:1.8}
-.r-value{font-size:11px;font-weight:900;white-space:nowrap;text-align:left}
-.record-actions{display:flex;gap:5px;margin-top:7px;justify-content:flex-end}
-.mini-btn{border:1px solid #42614b;background:#1a3a29;color:var(--gold2);padding:6px 8px;border-radius:9px;font-size:9px}
-.mini-btn.del{color:#ffaaaa;border-color:#704444;background:#432929}
-.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:11px}
-input,select,textarea{width:100%;border:1px solid #355644;background:#091c12;color:var(--text);padding:12px;border-radius:14px;outline:none;font-size:12px}
-input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d8b56c13}
-input::placeholder,textarea::placeholder{color:#738779}
-label{display:block;font-size:10px;color:var(--muted);margin:12px 0 6px}
-textarea{min-height:70px;resize:vertical}
-.btn{border:0;border-radius:14px;padding:11px 16px;background:linear-gradient(135deg,#f2dfa9,#bd9148);color:#18251a;font-weight:900;font-size:11px;box-shadow:0 5px 14px #d8b56c22}
-.btn.secondary{background:linear-gradient(145deg,#234633,#173626);color:var(--text);border:1px solid #3b6349;box-shadow:none}
-.btn.danger{background:#4a2929;color:#ffc4c4;border:1px solid #754444;box-shadow:none}
-.btn.full{width:100%;margin-top:15px}
-.tabs{display:flex;gap:7px;overflow-x:auto;padding:3px 0 12px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.tab{border:1px solid var(--line);background:#12291d;color:var(--muted);border-radius:30px;padding:9px 14px;white-space:nowrap;font-size:10px}
-.tab.active{background:linear-gradient(135deg,#f2dfa9,#bd9148);color:#18251a;border-color:var(--gold);font-weight:900}
-.bottom{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#091b12ed;backdrop-filter:blur(18px);border-top:1px solid #294637;padding:8px 5px calc(8px + env(safe-area-inset-bottom))}
-.nav{width:min(1050px,100%);margin:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.nav button{border:0;background:transparent;color:var(--muted);font-size:9px;padding:7px 2px;border-radius:14px}
-.nav button span{display:block;font-size:20px;margin-bottom:3px}.nav button.active{color:var(--gold2);background:#294333}
-.modal-bg{display:none;position:fixed;inset:0;background:#000c;z-index:10;align-items:flex-end;justify-content:center;padding:10px;backdrop-filter:blur(5px)}
-.modal-bg.show{display:flex}.modal{width:min(600px,100%);max-height:91vh;overflow:auto;background:linear-gradient(145deg,#173a29,#0b2017);border:1px solid #63794d;border-radius:27px;padding:18px;box-shadow:var(--shadow)}
-.modal-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.modal-top h3{font-size:15px;margin:0}
-.x{border:0;background:#294534;color:#fff;border-radius:11px;width:34px;height:34px;font-size:19px}
-.toast{position:fixed;bottom:100px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#f0d99a;color:#17251b;border-radius:30px;padding:11px 17px;font-size:11px;z-index:20;transition:.25s;white-space:nowrap;box-shadow:var(--shadow)}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.bar-wrap{margin:14px 0}.bar-label{display:flex;justify-content:space-between;font-size:10px;margin-bottom:7px}
-.bar{height:9px;border-radius:10px;background:#294234;overflow:hidden}.bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#b58e4d,#f0d99a)}
-.notice{padding:12px 14px;border-radius:15px;background:#d9b66c12;border:1px solid #8c754644;color:#e8d7a8;font-size:10px;line-height:2}
-.member{display:flex;align-items:center;gap:10px}.avatar{width:42px;height:42px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#34583b,#1a3526);border:1px solid #63794d;color:var(--gold2);font-weight:900}
-.attendance{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
-.attendance button{padding:11px 3px;border-radius:13px;border:1px solid var(--line);background:#10291e;color:var(--text);font-size:10px}
-.settings-days{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.settings-days label{display:flex;align-items:center;gap:8px;margin:0;border:1px solid var(--line);padding:10px;border-radius:12px;background:#0b2117;color:var(--text)}
-.settings-days input{width:16px;height:16px;accent-color:var(--gold)}
-.stat-line{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #ffffff10;font-size:11px}
-@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.actions{grid-template-columns:repeat(5,minmax(0,1fr))}.modal-bg{align-items:center}.hero{padding:28px}}
-@media(max-width:390px){.total{font-size:31px}.grid{gap:8px}.card{padding:12px}.w-amount{font-size:19px}.date-pill{font-size:9px;padding:7px}.record{gap:6px;padding:9px}.r-value{font-size:10px}}
+.wallet{background:linear-gradient(145deg,#102b20,#0c2119);border:1px solid var(--line);border-radius:17px;padding:14px;min-height:105px;position:relative}
+.wallet-top{display:flex;justify-content:space-between;align-items:center}
+.wallet-icon{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;background:#d8b56a18;color:var(--gold2);font-size:16px}
+.wallet small{color:var(--muted);font-size:11px}
+.wallet strong{display:block;font-size:19px;margin-top:12px;direction:ltr;text-align:right}
+.wallet .unit{font-size:10px;color:var(--muted);font-weight:400}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.action{border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--text);padding:13px 5px;text-align:center;font:inherit;cursor:pointer}
+.action b{display:block;font-size:20px;color:var(--gold);margin-bottom:6px}
+.action span{font-size:11px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin-top:12px}
+.panel h3{font-size:14px;margin:0 0 13px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;color:var(--muted);margin:0 2px 6px}
+.field input,.field select,.field textarea{width:100%;background:#081b13;border:1px solid #2a4b3a;border-radius:11px;color:var(--text);padding:12px;font:inherit;font-size:14px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
+.field textarea{min-height:65px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:0;border-radius:12px;padding:12px 15px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.btn-primary{background:linear-gradient(135deg,#eed697,#bd9148);color:#17251b;width:100%}
+.btn-ghost{background:#173426;color:var(--gold2);border:1px solid #42634e}
+.btn-danger{background:#492724;color:#ffb6ae}
+.nav{position:fixed;z-index:10;bottom:0;left:0;right:0;padding:9px 7px calc(9px + env(safe-area-inset-bottom));background:#081a12ee;border-top:1px solid #294535;backdrop-filter:blur(15px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.nav button{background:none;border:0;color:var(--muted);font:inherit;font-size:10px;padding:5px 2px;cursor:pointer}
+.nav button i{display:block;font-style:normal;font-size:19px;margin-bottom:3px}
+.nav button.active{color:var(--gold2)}
+.page{display:none}
+.page.active{display:block}
+.entry{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid #ffffff12;align-items:center}
+.entry:last-child{border:0}
+.entry-title{font-size:12px}
+.entry-sub{font-size:10px;color:var(--muted);margin-top:5px}
+.entry-amount{direction:ltr;text-align:left;font-weight:700;font-size:13px}
+.plus{color:var(--green)}
+.minus{color:var(--red)}
+.entry button{background:none;border:0;color:var(--muted);font-size:15px;padding:4px}
+.pills{display:flex;gap:7px;overflow:auto;padding-bottom:5px}
+.pill{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 12px;border-radius:20px;font:inherit;font-size:11px}
+.pill.active{background:#3b3420;color:var(--gold2);border-color:#8f7542}
+.empty{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+.muted{color:var(--muted)}
+.notice{font-size:11px;color:var(--muted);line-height:1.8;background:#10291e;padding:10px;border-radius:10px;margin:10px 0}
+.modal{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:end;justify-content:center;padding:12px}
+.modal.show{display:flex}
+.modal-box{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:#0d241b;border:1px solid var(--line);border-radius:22px;padding:17px 15px calc(18px + env(safe-area-inset-bottom));box-shadow:var(--shadow)}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modal-head h3{margin:0;font-size:16px}
+.close{background:#1a3829;color:var(--text);border:0;border-radius:9px;padding:7px 11px;font-size:18px}
+.toast{position:fixed;z-index:40;bottom:90px;left:50%;transform:translateX(-50%);background:#e7d39f;color:#17251b;padding:11px 16px;border-radius:12px;font-size:12px;font-weight:700;display:none;max-width:90%;text-align:center}
+.toast.show{display:block}
+.report-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ffffff12;font-size:12px}
+.report-row strong{direction:ltr}
+@media(min-width:600px){main{padding-top:24px}.grid{grid-template-columns:repeat(3,1fr)}.modal{align-items:center}.actions{grid-template-columns:repeat(6,1fr)}}
 </style>
 </head>
 <body>
 <header>
- <div class="brand"><div class="logo">م</div><div><h1>همراه موتر</h1><p>مدیریت هوشمند درآمد و مصارف</p></div></div>
- <div class="date-pill" id="today"></div>
+ <div class="brand"><div class="logo">م</div><div><h1>همراه موتر</h1><small>سیستم مدیریت مالی شخصی</small></div></div>
+ <div class="top-date" id="headerDate">---</div>
 </header>
+
 <main>
-<section class="page active" id="page-home">
- <div class="hero">
-  <div class="hero-top"><div class="eyebrow">مجموع موجودی تمام صندوق‌ها</div><div class="hero-icon">◈</div></div>
-  <div class="total" id="grandTotal">0</div><div class="unit">افغانی</div>
-  <div class="hero-foot">
-   <div class="mini-stat">درآمد امروز <b id="todayIncome">0</b></div>
-   <div class="mini-stat">مصارف امروز <b id="todayExpense">0</b></div>
-   <div class="mini-stat">گاز روزانه <b>200</b></div>
-   <div class="mini-stat">پس‌انداز تیل <b>30</b></div>
-  </div>
- </div>
- <div class="section-head"><h2>صندوق‌های مالی</h2><span class="hint">موجودی فعلی</span></div>
- <div class="grid">
-  <div class="card wallet"><div class="w-title">🚗 صندوق موتر</div><div class="w-amount gold" id="balCar">0</div><div class="w-note">ترمیم و نگهداری موتر</div></div>
-  <div class="card wallet"><div class="w-title">👤 پس‌انداز شخصی</div><div class="w-amount green" id="balPersonal">0</div><div class="w-note">پس‌انداز شما</div></div>
-  <div class="card wallet"><div class="w-title">💵 پول آزاد</div><div class="w-amount" id="balFree">0</div><div class="w-note">پول قابل استفاده</div></div>
-  <div class="card wallet"><div class="w-title">⛽ حساب گاز</div><div class="w-amount blue" id="balGas">0</div><div class="w-note">مصرف روزهای کاری</div></div>
-  <div class="card wallet"><div class="w-title">⛽ صندوق تیل موتر</div><div class="w-amount gold" id="balFuel">0</div><div class="w-note">پس‌انداز روزانه 30 افغانی</div></div>
- </div>
- <div class="section-head"><h2>عملیات سریع</h2><span class="hint">ثبت و مدیریت</span></div>
+<section class="page active" id="home">
+ <div class="welcome"><div><h2>داشبورد مالی</h2><p>خلاصه وضعیت صندوق‌های شما</p></div><span class="status" id="saveStatus">● ذخیره فعال</span></div>
+ <div class="total-card"><div class="total-label">مجموع دارایی صندوق‌ها</div><div class="total-number" id="grandTotal">0</div><div class="total-foot">افغانی · موجودی فعلی</div></div>
+ <div class="section-head"><h3>صندوق‌های شما</h3><span>موجودی به افغانی</span></div>
+ <div class="grid" id="walletGrid"></div>
+ <div class="section-head"><h3>عملیات سریع</h3><span>ثبت آسان معاملات</span></div>
  <div class="actions">
-  <button class="action" onclick="openForm('income')"><span class="ico">＋</span>ثبت درآمد</button>
-  <button class="action" onclick="openForm('expense')"><span class="ico">−</span>مصرف عادی</button>
-  <button class="action" onclick="openForm('gas')"><span class="ico">⛽</span>مصرف اضافی گاز</button>
-  <button class="action" onclick="openForm('repair')"><span class="ico">🔧</span>ترمیم موتر</button>
-  <button class="action" onclick="openForm('fuelPurchase')"><span class="ico">⛽</span>ثبت تیل‌گیری</button>
-  <button class="action" onclick="openForm('transfer')"><span class="ico">⇄</span>انتقال پول</button>
-  <button class="action" onclick="openForm('familyTx')"><span class="ico">👨‍👩‍👧</span>حساب فامیل</button>
-  <button class="action" onclick="openForm('cash')"><span class="ico">↕</span>پول داخل/خارج</button>
-  <button class="action" onclick="openForm('loan')"><span class="ico">🤝</span>قرضه</button>
-  <button class="action" onclick="showPage('family')"><span class="ico">👥</span>اعضای فامیل</button>
+  <button class="action" onclick="openForm('income')"><b>＋</b><span>درآمد روزانه</span></button>
+  <button class="action" onclick="openForm('expense')"><b>−</b><span>مصارف</span></button>
+  <button class="action" onclick="openForm('transfer')"><b>⇄</b><span>انتقال پول</span></button>
+  <button class="action" onclick="openForm('repair')"><b>🔧</b><span>ترمیم موتر</span></button>
+  <button class="action" onclick="openForm('loan')"><b>↗</b><span>قرضه</span></button>
+  <button class="action" onclick="openForm('cash')"><b>＋</b><span>پول داخل/خارج</span></button>
  </div>
- <div class="section-head"><h2>آخرین فعالیت‌ها</h2><button class="btn secondary" onclick="showPage('history')">مشاهده همه</button></div>
- <div class="panel"><div class="list" id="recentList"></div></div>
+ <div class="section-head"><h3>آخرین فعالیت‌ها</h3><span>۵ معامله اخیر</span></div>
+ <div class="panel" id="recentList"></div>
 </section>
 
-<section class="page" id="page-reports">
- <div class="section-head"><h2>گزارش مالی</h2><span class="hint">تحلیل عملکرد مالی</span></div>
- <div class="tabs" id="periodTabs">
-  <button class="tab active" data-period="day">امروز</button><button class="tab" data-period="week">این هفته</button><button class="tab" data-period="month">این ماه</button><button class="tab" data-period="all">تمام مدت</button>
+<section class="page" id="transactions">
+ <div class="welcome"><div><h2>تاریخچه معاملات</h2><p>تمام ثبت‌ها و تغییرات مالی</p></div></div>
+ <div class="pills" id="filters">
+  <button class="pill active" data-filter="all">همه</button>
+  <button class="pill" data-filter="income">درآمد</button>
+  <button class="pill" data-filter="expense">مصارف</button>
+  <button class="pill" data-filter="transfer">انتقال</button>
+  <button class="pill" data-filter="loan">قرضه</button>
  </div>
- <div class="grid">
-  <div class="card"><div class="w-title">درآمد</div><div class="w-amount green" id="repIncome">0</div></div>
-  <div class="card"><div class="w-title">مصارف عادی</div><div class="w-amount red" id="repExpense">0</div></div>
-  <div class="card"><div class="w-title">مصرف گاز</div><div class="w-amount blue" id="repGas">0</div></div>
-  <div class="card"><div class="w-title">ترمیم موتر</div><div class="w-amount gold" id="repRepair">0</div></div>
-  <div class="card"><div class="w-title">پس‌انداز تیل</div><div class="w-amount gold" id="repFuelSave">0</div></div>
-  <div class="card"><div class="w-title">خرید تیل</div><div class="w-amount blue" id="repFuelUse">0</div></div>
- </div>
- <div class="section-head"><h2>تحلیل و جزئیات</h2></div><div class="panel" id="reportDetails"></div>
+ <div class="panel" id="allList"></div>
 </section>
 
-<section class="page" id="page-family">
- <div class="section-head"><h2>حساب اعضای فامیل</h2><button class="btn" onclick="openForm('member')">+ عضو جدید</button></div>
- <div class="notice">برای هر عضو، پول پرداخت‌شده، برگشتی و باقی‌مانده جداگانه محاسبه می‌شود.</div>
- <div class="list" id="familyList" style="margin-top:12px"></div>
+<section class="page" id="reports">
+ <div class="welcome"><div><h2>گزارش مالی</h2><p>مرور خلاصه وضعیت ثبت‌ها</p></div></div>
+ <div class="panel"><h3>گزارش تمام معاملات</h3><div id="reportSummary"></div></div>
+ <div class="panel"><h3>موجودی صندوق‌ها</h3><div id="reportWallets"></div></div>
 </section>
 
-<section class="page" id="page-history">
- <div class="section-head"><h2>تاریخچه عملیات</h2></div>
- <input id="historySearch" placeholder="جستجو در عنوان یا یادداشت..." oninput="renderHistory()">
- <div class="tabs" id="historyTabs">
-  <button class="tab active" data-filter="all">همه</button><button class="tab" data-filter="income">درآمد</button><button class="tab" data-filter="expense">مصارف</button><button class="tab" data-filter="gas">گاز</button><button class="tab" data-filter="family">فامیل</button><button class="tab" data-filter="repair">ترمیم</button><button class="tab" data-filter="transfer">انتقال</button><button class="tab" data-filter="fuel">تیل</button><button class="tab" data-filter="loan">قرضه</button>
- </div>
- <div class="list" id="historyList"></div>
-</section>
-
-<section class="page" id="page-settings">
- <div class="section-head"><h2>تنظیمات سیستم</h2></div>
+<section class="page" id="settings">
+ <div class="welcome"><div><h2>تنظیمات و پشتیبان</h2><p>امنیت اطلاعات برنامه</p></div></div>
  <div class="panel">
-  <h3 style="font-size:13px">روزهای رخصتی هفتگی</h3><p class="small muted">در روزهای رخصتی، مصرف گاز روزانه ثبت نمی‌شود. پس‌انداز تیل همچنان ادامه دارد.</p>
-  <div class="settings-days" id="weekdaySettings">
-   <label><input type="checkbox" value="0"> یکشنبه</label><label><input type="checkbox" value="1"> دوشنبه</label><label><input type="checkbox" value="2"> سه‌شنبه</label><label><input type="checkbox" value="3"> چهارشنبه</label><label><input type="checkbox" value="4"> پنجشنبه</label><label><input type="checkbox" value="5"> جمعه</label><label><input type="checkbox" value="6"> شنبه</label>
-  </div><button class="btn full" onclick="saveWeekdays()">ذخیره روزهای رخصتی</button>
+  <h3>پشتیبان‌گیری</h3>
+  <p class="muted" style="font-size:11px;line-height:1.8">یک نسخه از تمام اطلاعات را در فایل نگه‌دارید. این فایل را در جای امن ذخیره کنید.</p>
+  <button class="btn btn-primary" onclick="exportBackup()">دریافت فایل پشتیبان</button>
+  <div style="height:10px"></div>
+  <label class="btn btn-ghost" style="display:block;text-align:center">بازیابی فایل پشتیبان<input type="file" accept="application/json,.json" id="restoreFile" hidden onchange="importBackup(event)"></label>
  </div>
  <div class="panel">
-  <h3 style="font-size:13px">ثبت وضعیت حضور روزانه</h3><div class="notice">اگر در یک روز کاری به دفتر نرفتی، همان روز را «عدم حضور» انتخاب کن تا مصرف گاز ثبت نشود.</div>
-  <label>تاریخ هجری شمسی</label><input id="attendanceDate" placeholder="1405/08/06">
-  <div class="attendance"><button onclick="setAttendance('present')">حاضر بودم</button><button onclick="setAttendance('absent')">دفتر نرفتم</button><button onclick="setAttendance('holiday')">رخصتی</button></div>
-  <div id="attendanceStatus" class="small muted" style="margin-top:10px"></div>
+  <h3>ذخیره‌سازی</h3>
+  <div class="report-row"><span>ذخیره‌سازی اصلی</span><strong>IndexedDB</strong></div>
+  <div class="report-row"><span>ذخیره کمکی</span><strong>Local Storage</strong></div>
+  <div class="report-row"><span>وضعیت</span><strong class="plus" id="dbStatus">فعال</strong></div>
+  <div class="notice">اطلاعات به شکل خودکار در همین دستگاه ذخیره می‌شود. برای اطمینان، هر چند وقت یک‌بار پشتیبان بگیرید. برنامه یا اطلاعات مرورگر را تا داشتن پشتیبان حذف نکنید.</div>
  </div>
- <div class="panel"><h3 style="font-size:13px">پشتیبان اطلاعات</h3><p class="small muted">برای محافظت از اطلاعات مالی، به‌صورت منظم فایل پشتیبان بگیر.</p><button class="btn full" onclick="backup()">دریافت فایل پشتیبان</button><label for="restoreFile">بازیابی فایل پشتیبان</label><input id="restoreFile" type="file" accept="application/json" onchange="restoreBackup(event)"></div>
- <div class="panel"><div class="stat-line"><span class="muted">نام سیستم</span><b>همراه موتر</b></div><div class="stat-line"><span class="muted">نسخه</span><b>6.0 Premium</b></div><div class="stat-line"><span class="muted">ذخیره‌سازی</span><b class="green">حافظه همین دستگاه</b></div><div class="stat-line"><span class="muted">حالت کار</span><b class="green">آفلاین</b></div></div>
+ <div class="panel">
+  <h3>تنظیمات صندوق‌ها</h3>
+  <div class="field"><label>مقدار گاز روزانه (افغانی)</label><input id="gasSetting" type="number" min="0" value="200"></div>
+  <div class="field"><label>پس‌انداز تیل روزانه (افغانی)</label><input id="fuelSetting" type="number" min="0" value="30"></div>
+  <button class="btn btn-primary" onclick="saveSettings()">ذخیره تنظیمات</button>
+ </div>
 </section>
 </main>
 
-<div class="bottom"><nav class="nav">
- <button class="active" data-page="home"><span>⌂</span>خانه</button><button data-page="reports"><span>▥</span>گزارش</button><button onclick="openForm('income')"><span>＋</span>ثبت</button><button data-page="history"><span>◷</span>تاریخچه</button><button data-page="settings"><span>⚙</span>تنظیمات</button>
-</nav></div>
-<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-top"><h3 id="modalTitle">ثبت اطلاعات</h3><button class="x" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
+<nav class="nav">
+ <button class="active" data-page="home"><i>⌂</i>خانه</button>
+ <button data-page="transactions"><i>▤</i>تاریخچه</button>
+ <button data-page="reports"><i>▥</i>گزارش‌ها</button>
+ <button data-page="settings"><i>⚙</i>تنظیمات</button>
+</nav>
+
+<div class="modal" id="entryModal">
+ <div class="modal-box">
+  <div class="modal-head"><h3 id="formTitle">ثبت معامله</h3><button class="close" onclick="closeForm()">×</button></div>
+  <form id="entryForm">
+   <input type="hidden" id="entryType">
+   <div class="field"><label>نوع معامله</label>
+    <select id="typeSelect" onchange="changeType()">
+     <option value="income">درآمد روزانه</option>
+     <option value="expense">مصارف</option>
+     <option value="repair">ترمیم موتر</option>
+     <option value="transfer">انتقال میان صندوق‌ها</option>
+     <option value="loan">قرضه داده‌شده</option>
+     <option value="repay">دریافت بازپرداخت قرضه</option>
+     <option value="cash">پول داخل/خارج صندوق</option>
+     <option value="fuel">مصرف تیل</option>
+     <option value="gas">مصرف گاز</option>
+    </select>
+   </div>
+   <div class="form-grid">
+    <div class="field"><label>مبلغ (افغانی)</label><input id="amount" type="number" min="1" step="1" required placeholder="مثلاً 500"></div>
+    <div class="field"><label>تاریخ هجری شمسی</label><input id="entryDate" type="text" required placeholder="1405/01/01"></div>
+   </div>
+   <div class="field" id="walletField"><label>صندوق</label>
+    <select id="wallet">
+     <option value="car">صندوق موتر</option>
+     <option value="personal">پس‌انداز شخصی</option>
+     <option value="free">پول آزاد</option>
+     <option value="gas">صندوق گاز</option>
+     <option value="fuel">صندوق تیل</option>
+    </select>
+   </div>
+   <div class="field" id="toWalletField" style="display:none"><label>انتقال به صندوق</label>
+    <select id="toWallet">
+     <option value="car">صندوق موتر</option>
+     <option value="personal">پس‌انداز شخصی</option>
+     <option value="free">پول آزاد</option>
+     <option value="gas">صندوق گاز</option>
+     <option value="fuel">صندوق تیل</option>
+    </select>
+   </div>
+   <div class="field" id="directionField" style="display:none"><label>نوع پول نقد</label><select id="direction"><option value="in">پول داخل</option><option value="out">پول خارج</option></select></div>
+   <div class="field" id="personField" style="display:none"><label>نام شخص / طرف حساب</label><input id="person" type="text" placeholder="نام شخص"></div>
+   <div class="field"><label>توضیحات</label><textarea id="note" placeholder="یادداشت اختیاری"></textarea></div>
+   <div class="notice" id="formHint">درآمد پس از کسر سهم گاز، میان صندوق‌های موتر، شخصی و آزاد تقسیم می‌شود.</div>
+   <button class="btn btn-primary" type="submit">ثبت و ذخیره معامله</button>
+  </form>
+ </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
- 
 'use strict';
 
-const STORAGE_KEY = 'hamrahMotor_v2';
-const RECOVERY_KEY = 'hamrahMotor_v2_recovery';
+const DB_NAME='hamrahMotorStableDB';
+const DB_VERSION=1;
+const STORE='appdata';
+const STORAGE_KEY='hamrahMotor_v2';
+const RECOVERY_KEY='hamrahMotor_v2_recovery';
+const DATA_KEY='hamrahMotor_stable_v1';
 
-const defaults = () => ({
- version:6,
- currency:'افغانی',
- income:[],expenses:[],repairs:[],transfers:[],
- cashOps:[],loans:[],loanPayments:[],gasUses:[],
- fuelSavings:[],fuelUses:[],familyMembers:[],
- familyTransactions:[],attendance:{},weekendDays:[5],
- lastAutoGasDate:null,lastAutoFuelDate:null
-});
+const WALLETS={
+ car:{name:'صندوق موتر',icon:'🚘'},
+ personal:{name:'پس‌انداز شخصی',icon:'👤'},
+ free:{name:'پول آزاد',icon:'💵'},
+ gas:{name:'صندوق گاز',icon:'⛽'},
+ fuel:{name:'صندوق تیل',icon:'🛢️'}
+};
 
-let storageError = false;
-let data = loadData();
-let editing = null;
-let formType = '';
-let reportPeriod = 'day';
-let historyFilter = 'all';
+let db=null;
+let data={
+ transactions:[],
+ settings:{gas:200,fuel:30},
+ createdAt:new Date().toISOString()
+};
+let currentFilter='all';
+let saveQueue=Promise.resolve();
 
-function normalizeData(x){
- const d={...defaults(),...x};
+const $=id=>document.getElementById(id);
 
- [
-  'income','expenses','repairs','transfers','cashOps',
-  'loans','loanPayments','gasUses','fuelSavings',
-  'fuelUses','familyMembers','familyTransactions'
- ].forEach(k=>{
-  d[k]=Array.isArray(x[k])?x[k]:[];
- });
-
- d.attendance =
-  x.attendance && typeof x.attendance==='object'
-  ? x.attendance : {};
-
- d.weekendDays =
-  Array.isArray(x.weekendDays)
-  ? x.weekendDays.map(Number).filter(n=>n>=0&&n<=6)
-  : [5];
-
- return d;
-}
-
-function loadData(){
- try{
-  const raw=localStorage.getItem(STORAGE_KEY);
-
-  if(!raw)return defaults();
-
-  const parsed=JSON.parse(raw);
-
-  if(!parsed || typeof parsed!=='object' || Array.isArray(parsed)){
-   throw new Error('Invalid data format');
-  }
-
-  return normalizeData(parsed);
-
- }catch(error){
-  storageError=true;
-  console.error('Storage loading failed:',error);
-  return defaults();
- }
-}
-
-function save(){
- if(storageError){
-  toast('خطای حافظه: اطلاعات قبلی محافظت شده‌اند. ابتدا پشتیبان را بازیابی کنید.');
-  return false;
- }
-
- try{
-  const previous=localStorage.getItem(STORAGE_KEY);
-  const serialized=JSON.stringify(data);
-
-  if(previous){
-   localStorage.setItem(RECOVERY_KEY,previous);
-  }
-
-  localStorage.setItem(STORAGE_KEY,serialized);
-
-  const verification=localStorage.getItem(STORAGE_KEY);
-
-  if(verification!==serialized){
-   throw new Error('Storage verification failed');
-  }
-
-  renderAll();
-  return true;
-
- }catch(error){
-  console.error('Save failed:',error);
-  toast('ذخیره اطلاعات ناموفق بود. فضای حافظه را بررسی کنید.');
-  return false;
- }
-}
-
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const num=v=>Math.max(0,Number(v)||0);
-const fmt=v=>Math.round(Number(v)||0).toLocaleString('en-US');
-
-function esc(s){
- return String(s??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
- }[c]));
-}
-
-function today(){
- return new Intl.DateTimeFormat(
+function jalaliParts(date=new Date()){
+ const parts=new Intl.DateTimeFormat(
   'en-US-u-ca-persian-nu-latn',
   {year:'numeric',month:'2-digit',day:'2-digit'}
- ).format(new Date()).replace(/\u200e/g,'');
-}
-
-function localISO(d=new Date()){
- return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-
-function fromISO(s){
- const p=String(s).split('-').map(Number);
- return new Date(p[0],p[1]-1,p[2]);
-}
-
-function solarDate(d){
- return new Intl.DateTimeFormat(
-  'en-US-u-ca-persian-nu-latn',
-  {year:'numeric',month:'2-digit',day:'2-digit'}
- ).format(d).replace(/\u200e/g,'');
-}
-
-function dateMs(s){
- const p=String(s||'').split('/').map(Number);
- if(p.length!==3)return 0;
- return new Date(p[0]+621,p[1]-1,p[2]).getTime();
-}
-
-function allocations(amount){
- const gas=Math.min(200,amount);
- const rest=amount-gas;
- let car=rest>=450?100:Math.floor(rest*.2/10)*10;
- car=Math.min(car,rest);
- const left=rest-car;
- const personal=Math.floor(left/2);
- return {gas,car,personal,free:left-personal};
-}
-
-function weekdayForSolar(solar){
- const target=String(solar).split('/').map(Number);
- if(target.length!==3)return -1;
-
- const start=new Date(target[0]+621,target[1]-1,target[2]-2);
-
- for(let i=0;i<8;i++){
-  const d=new Date(start);
-  d.setDate(start.getDate()+i);
-  if(solarDate(d)===solar)return d.getDay();
- }
- return -1;
-}
-
-function attendanceStatus(date){
- return data.attendance[date]||'';
-}
-
-function isHoliday(date){
- return data.weekendDays.includes(weekdayForSolar(date))||
-        attendanceStatus(date)==='holiday';
-}
-
-function shouldChargeGas(date){
- return !isHoliday(date)&&attendanceStatus(date)!=='absent';
-}
-
-function addDailyGas(date){
- if(!shouldChargeGas(date))return;
-
- if(data.gasUses.some(x=>x.autoDaily&&x.date===date))return;
-
- data.gasUses.push({
-  id:uid(),
-  amount:200,
-  date,
-  title:'مصرف روزانه گاز',
-  note:'ثبت خودکار روز کاری',
-  autoDaily:true
+ ).formatToParts(date);
+ const o={};
+ parts.forEach(p=>{
+  if(p.type!=='literal')o[p.type]=p.value;
  });
+ return `${o.year}/${o.month}/${o.day}`;
 }
 
-function ensureDailyGas(){
- const now=localISO();
+function today(){return jalaliParts();}
 
- if(!data.lastAutoGasDate){
-  addDailyGas(today());
-  data.lastAutoGasDate=now;
-  return;
- }
-
- let d=fromISO(data.lastAutoGasDate);
- const end=fromISO(now);
-
- if(isNaN(d.getTime())){
-  data.lastAutoGasDate=now;
-  addDailyGas(today());
-  return;
- }
-
- d.setDate(d.getDate()+1);
- let n=0;
-
- while(d<=end&&n<400){
-  addDailyGas(solarDate(d));
-  d.setDate(d.getDate()+1);
-  n++;
- }
-
- data.lastAutoGasDate=now;
+function money(n){
+ return Math.round(Number(n)||0).toLocaleString('en-US');
 }
 
-function addDailyFuel(){
- const now=localISO();
-
- if(!data.lastAutoFuelDate){
-  if(!data.fuelSavings.some(x=>x.day===now)){
-   data.fuelSavings.push({
-    id:uid(),
-    amount:30,
-    date:today(),
-    title:'پس‌انداز روزانه تیل',
-    note:'انتقال خودکار از پول آزاد',
-    autoDaily:true,
-    day:now
-   });
-  }
-
-  data.lastAutoFuelDate=now;
-  return;
- }
-
- let d=fromISO(data.lastAutoFuelDate);
- const end=fromISO(now);
-
- if(isNaN(d.getTime())){
-  data.lastAutoFuelDate=now;
-  return;
- }
-
- d.setDate(d.getDate()+1);
- let n=0;
-
- while(d<=end&&n<1000){
-  const iso=localISO(d);
-
-  if(!data.fuelSavings.some(x=>x.day===iso)){
-   data.fuelSavings.push({
-    id:uid(),
-    amount:30,
-    date:solarDate(d),
-    title:'پس‌انداز روزانه تیل',
-    note:'انتقال خودکار از پول آزاد',
-    autoDaily:true,
-    day:iso
-   });
-  }
-
-  d.setDate(d.getDate()+1);
-  n++;
- }
-
- data.lastAutoFuelDate=now;
+function uid(){
+ return 'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 }
 
-function toast(s){
- const t=document.getElementById('toast');
- if(!t)return;
- t.textContent=s;
+function toast(msg){
+ const t=$('toast');
+ t.textContent=msg;
  t.classList.add('show');
- setTimeout(()=>t.classList.remove('show'),3000);
+ setTimeout(()=>t.classList.remove('show'),2600);
 }
 
-function fundName(k){
- return ({
-  car:'صندوق موتر',
-  personal:'پس‌انداز شخصی',
-  free:'پول آزاد',
-  gas:'حساب گاز',
-  fuel:'صندوق تیل موتر'
- })[k]||k;
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  if(!('indexedDB' in window)){
+   reject(new Error('IndexedDB در دسترس نیست'));
+   return;
+  }
+  const req=indexedDB.open(DB_NAME,DB_VERSION);
+  req.onupgradeneeded=()=>{
+   const d=req.result;
+   if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE);
+  };
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error||new Error('خطای دیتابیس'));
+ });
+}
+
+function idbGet(){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,'readonly');
+  const r=tx.objectStore(STORE).get(DATA_KEY);
+  r.onsuccess=()=>resolve(r.result||null);
+  r.onerror=()=>reject(r.error);
+ });
+}
+
+function idbSet(value){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE,'readwrite');
+  tx.objectStore(STORE).put(value,DATA_KEY);
+  tx.oncomplete=()=>resolve(true);
+  tx.onerror=()=>reject(tx.error||new Error('ذخیره انجام نشد'));
+  tx.onabort=()=>reject(tx.error||new Error('ذخیره لغو شد'));
+ });
+}
+
+function validData(v){
+ return !!v&&typeof v==='object'&&Array.isArray(v.transactions);
+}
+
+function parseCandidate(raw){
+ if(!raw)return null;
+ try{
+  const x=JSON.parse(raw);
+  if(validData(x))return normalize(x);
+ }catch(e){}
+ return null;
+}
+
+function normalize(x){
+ return {
+  transactions:Array.isArray(x.transactions)?x.transactions:[],
+  settings:{
+   gas:Number(x.settings?.gas??200),
+   fuel:Number(x.settings?.fuel??30)
+  },
+  createdAt:x.createdAt||new Date().toISOString()
+ };
+}
+
+async function loadData(){
+ let primary=null;
+
+ try{
+  primary=await idbGet();
+ }catch(e){
+  console.warn('IDB read:',e);
+ }
+
+ if(validData(primary)){
+  data=normalize(primary);
+  return;
+ }
+
+ let backup=null;
+
+ try{
+  backup=
+   parseCandidate(localStorage.getItem(DATA_KEY))||
+   parseCandidate(localStorage.getItem(STORAGE_KEY))||
+   parseCandidate(localStorage.getItem(RECOVERY_KEY));
+ }catch(e){
+  console.warn('local read:',e);
+ }
+
+ if(backup){
+  data=backup;
+  await persist();
+  return;
+ }
+
+ data={
+  transactions:[],
+  settings:{gas:200,fuel:30},
+  createdAt:new Date().toISOString()
+ };
+ await persist();
+}
+
+function persist(){
+ const snapshot=JSON.parse(JSON.stringify(data));
+
+ saveQueue=saveQueue.then(async()=>{
+  const serialized=JSON.stringify(snapshot);
+
+  try{
+   localStorage.setItem(RECOVERY_KEY,serialized);
+   localStorage.setItem(DATA_KEY,serialized);
+   localStorage.setItem(STORAGE_KEY,serialized);
+  }catch(e){
+   console.warn('local mirror:',e);
+  }
+
+  if(db){
+   await idbSet(snapshot);
+   const check=await idbGet();
+
+   if(!validData(check)||check.transactions.length!==snapshot.transactions.length){
+    throw new Error('تأیید ذخیره‌سازی ناموفق بود');
+   }
+  }
+
+  $('saveStatus').textContent='● ذخیره شد';
+  $('dbStatus').textContent='فعال';
+ }).catch(e=>{
+  console.error(e);
+  $('saveStatus').textContent='● خطای ذخیره';
+  $('dbStatus').textContent='بررسی شود';
+  toast('ذخیره‌سازی با مشکل روبه‌رو شد؛ پشتیبان بگیرید.');
+ });
+
+ return saveQueue;
 }
 
 function getBalances(){
  const b={car:0,personal:0,free:0,gas:0,fuel:0};
 
- data.income.forEach(x=>{
-  let a=x.allocations;
+ for(const t of data.transactions){
+  const a=Number(t.amount)||0;
 
-  if(!a||typeof a!=='object'){
-   a=allocations(num(x.amount));
+  if(t.type==='income'){
+   for(const k of Object.keys(t.alloc||{})){
+    if(k in b)b[k]+=Number(t.alloc[k])||0;
+   }
   }
-
-  ['car','personal','free','gas'].forEach(k=>{
-   b[k]+=num(a[k]);
-  });
- });
-
- data.expenses.forEach(x=>{
-  const fund=b.hasOwnProperty(x.fund)?x.fund:'free';
-  b[fund]-=num(x.amount);
- });
-
- data.repairs.forEach(x=>{
-  b.car-=num(x.amount);
- });
-
- data.gasUses.forEach(x=>{
-  b.gas-=num(x.amount);
- });
-
- data.transfers.forEach(x=>{
-  if(b.hasOwnProperty(x.from))b[x.from]-=num(x.amount);
-  if(b.hasOwnProperty(x.to))b[x.to]+=num(x.amount);
- });
-
- data.cashOps.forEach(x=>{
-  const fund=b.hasOwnProperty(x.fund)?x.fund:'free';
-  b[fund]+=(x.direction==='in'?1:-1)*num(x.amount);
- });
-
- data.loans.forEach(x=>{
-  const fund=b.hasOwnProperty(x.fund)?x.fund:'free';
-  b[fund]+=(x.direction==='taken'?1:-1)*num(x.amount);
- });
-
- data.loanPayments.forEach(x=>{
-  const l=data.loans.find(y=>y.id===x.loanId);
-
-  if(l){
-   const fund=b.hasOwnProperty(l.fund)?l.fund:'free';
-   b[fund]+=(l.direction==='taken'?-1:1)*num(x.amount);
+  else if(
+   t.type==='expense'||
+   t.type==='repair'||
+   t.type==='fuel'||
+   t.type==='gas'||
+   t.type==='loan'
+  ){
+   if(t.wallet in b)b[t.wallet]-=a;
   }
- });
-
- data.familyTransactions.forEach(x=>{
-  const fund=b.hasOwnProperty(x.fund)?x.fund:'free';
-  b[fund]+=(x.direction==='given'?-1:1)*num(x.amount);
- });
-
- data.fuelSavings.forEach(x=>{
-  b.free-=num(x.amount);
-  b.fuel+=num(x.amount);
- });
-
- data.fuelUses.forEach(x=>{
-  b.fuel-=num(x.amount);
- });
+  else if(t.type==='repay'){
+   if(t.wallet in b)b[t.wallet]+=a;
+  }
+  else if(t.type==='transfer'){
+   if(t.wallet in b)b[t.wallet]-=a;
+   if(t.toWallet in b)b[t.toWallet]+=a;
+  }
+  else if(t.type==='cash'){
+   if(t.wallet in b)b[t.wallet]+=t.direction==='out'?-a:a;
+  }
+ }
 
  return b;
 }
 
-function memberName(id){
- return data.familyMembers.find(m=>m.id===id)?.name||'عضو فامیل';
-}
-
-function familyStats(id){
- const a=data.familyTransactions.filter(x=>x.memberId===id);
-
- const given=a.filter(x=>x.direction==='given')
-  .reduce((s,x)=>s+num(x.amount),0);
-
- const returned=a.filter(x=>x.direction==='returned')
-  .reduce((s,x)=>s+num(x.amount),0);
-
- return {given,returned,balance:given-returned};
-}
-
-const collections={
- income:'income',
- expense:'expenses',
- repair:'repairs',
- gas:'gasUses',
- transfer:'transfers',
- cash:'cashOps',
- loan:'loans',
- payment:'loanPayments',
- family:'familyTransactions',
- fuelSaving:'fuelSavings',
- fuelUse:'fuelUses'
-};
-
-function findRecord(type,id){
- if(type==='member'){
-  return data.familyMembers.find(x=>x.id===id)||null;
- }
-
- const key=collections[type];
- return key?(data[key]||[]).find(x=>x.id===id):null;
-}
-
-function allRecords(){
- const a=[];
-
- const add=(arr,type,title,sign)=>{
-  arr.forEach(x=>a.push({
-   ...x,
-   type,
-   title:x.title||title,
-   sign:typeof sign==='function'?sign(x):sign
-  }));
- };
-
- add(data.income,'income','درآمد',1);
- add(data.expenses,'expense','مصرف',-1);
- add(data.repairs,'repair','ترمیم موتر',-1);
- add(data.gasUses,'gas','مصرف گاز',-1);
- add(data.transfers,'transfer','انتقال',0);
- add(data.cashOps,'cash','داخل/خارج',x=>x.direction==='in'?1:-1);
- add(data.loans,'loan','قرضه',x=>x.direction==='taken'?1:-1);
- add(data.loanPayments,'payment','پرداخت قرضه',0);
- add(data.familyTransactions,'family','حساب فامیل',x=>x.direction==='given'?-1:1);
- add(data.fuelSavings,'fuelSaving','پس‌انداز تیل',0);
- add(data.fuelUses,'fuelUse','تیل‌گیری',-1);
-
- return a.sort((x,y)=>dateMs(y.date)-dateMs(x.date));
-}
-
-function recordHTML(x){
- const icons={
-  income:'＋',expense:'−',repair:'🔧',gas:'⛽',
-  transfer:'⇄',cash:'↕',loan:'🤝',payment:'✓',
-  family:'👥',fuelSaving:'⛽',fuelUse:'🚘'
- };
-
- const sign=x.sign>0?'+':x.sign<0?'−':'';
-
- const meta=(x.date||'')+
-  (x.note?' • '+x.note:'')+
-  (x.autoDaily?' • خودکار':'');
-
- const label=x.type==='expense'
-  ?fundName(x.fund||'free')
-  :x.type==='family'
-  ?memberName(x.memberId)
-  :x.type==='fuelSaving'||x.type==='fuelUse'
-  ?fundName('fuel')
-  :'';
-
- return `<div class="record">
-  <div class="r-icon">${icons[x.type]||'•'}</div>
-  <div class="r-main">
-   <div class="r-title">${esc(x.title)}</div>
-   <div class="r-meta">${esc(meta)}</div>
-   <div class="record-actions">
-    <button class="mini-btn" onclick="openForm('${x.type}','${x.id}')">ویرایش</button>
-    <button class="mini-btn del" onclick="deleteRecord('${x.type}','${x.id}')">حذف</button>
-    ${x.type==='loan'?`<button class="mini-btn" onclick="openForm('payment','${x.id}')">ثبت پرداخت</button>`:''}
-   </div>
-  </div>
-  <div class="r-value ${x.sign>0?'green':x.sign<0?'red':'gold'}">
-   ${sign}${fmt(x.amount)}
-   <div style="font-size:9px;color:var(--muted);margin-top:4px">${esc(label)}</div>
-  </div>
- </div>`;
-}
-
-function renderHome(){
+function renderWallets(){
  const b=getBalances();
- const total=Object.values(b).reduce((s,v)=>s+v,0);
+ const total=Object.values(b).reduce((s,n)=>s+n,0);
 
- document.getElementById('grandTotal').textContent=fmt(total);
+ $('grandTotal').textContent=money(total);
 
- ['car','personal','free','gas','fuel'].forEach(k=>{
-  const el=document.getElementById('bal'+k[0].toUpperCase()+k.slice(1));
-  if(el)el.textContent=fmt(b[k]);
- });
-
- const rs=allRecords().filter(x=>x.date===today());
-
- document.getElementById('todayIncome').textContent=
-  fmt(rs.filter(x=>x.type==='income').reduce((s,x)=>s+num(x.amount),0));
-
- document.getElementById('todayExpense').textContent=
-  fmt(rs.filter(x=>['expense','repair','gas','fuelUse'].includes(x.type))
-  .reduce((s,x)=>s+num(x.amount),0));
-
- const recent=allRecords().slice(0,6);
-
- document.getElementById('recentList').innerHTML=
-  recent.length?recent.map(recordHTML).join(''):
-  '<div class="empty">هنوز فعالیتی ثبت نشده است.</div>';
-}
-
-function renderFamily(){
- const el=document.getElementById('familyList');
-
- el.innerHTML=data.familyMembers.length?
- data.familyMembers.map(m=>{
-  const s=familyStats(m.id);
-
-  return `<div class="panel">
-   <div class="row">
-    <div class="member">
-     <div class="avatar">${esc((m.name||'').slice(0,1))}</div>
-     <div>
-      <b style="font-size:12px">${esc(m.name)}</b>
-      <div class="small muted">${esc(m.phone||'بدون شماره')}</div>
-     </div>
-    </div>
-    <button class="btn secondary" onclick="openFamilyTransaction('${m.id}')">ثبت پول</button>
+ $('walletGrid').innerHTML=Object.entries(WALLETS).map(([k,w])=>`
+  <div class="wallet">
+   <div class="wallet-top">
+    <span class="wallet-icon">${w.icon}</span>
+    <small>${w.name}</small>
    </div>
-   <div class="grid" style="margin-top:15px">
-    <div><div class="small muted">پرداخت‌شده</div><b class="gold">${fmt(s.given)}</b></div>
-    <div><div class="small muted">برگشتی</div><b class="green">${fmt(s.returned)}</b></div>
-    <div><div class="small muted">باقی‌مانده</div><b class="red">${fmt(s.balance)}</b></div>
-   </div>
-   <div class="row" style="margin-top:12px">
-    <span class="small muted">${esc(m.note||'')}</span>
-    <div>
-     <button class="mini-btn" onclick="openForm('member','${m.id}')">ویرایش</button>
-     <button class="mini-btn del" onclick="deleteMember('${m.id}')">حذف</button>
-    </div>
-   </div>
-  </div>`;
- }).join(''):
- '<div class="panel empty">هنوز عضوی ثبت نشده است.</div>';
+   <strong>${money(b[k])} <span class="unit">AFN</span></strong>
+  </div>
+ `).join('');
+
+ $('reportWallets').innerHTML=Object.entries(WALLETS).map(([k,w])=>`
+  <div class="report-row">
+   <span>${w.name}</span>
+   <strong>${money(b[k])} AFN</strong>
+  </div>
+ `).join('');
 }
 
-function inPeriod(x){
- if(reportPeriod==='all')return true;
-
- const t=dateMs(x.date),now=dateMs(today());
- if(!t)return false;
-
- if(reportPeriod==='day')return x.date===today();
-
- if(reportPeriod==='month')
-  return x.date.slice(0,7)===today().slice(0,7);
-
- return t>=now-6*86400000&&t<=now+86400000;
+function typeName(t){
+ return ({
+  income:'درآمد روزانه',
+  expense:'مصارف',
+  repair:'ترمیم موتر',
+  transfer:'انتقال پول',
+  loan:'قرضه داده‌شده',
+  repay:'دریافت بازپرداخت',
+  cash:'پول داخل/خارج',
+  fuel:'مصرف تیل',
+  gas:'مصرف گاز'
+ })[t]||'معامله';
 }
 
-function renderReports(){
- const a=allRecords().filter(inPeriod);
+function signed(t){
+ if(
+  t.type==='income'||
+  t.type==='repay'||
+  (t.type==='cash'&&t.direction==='in')
+ )return '+';
 
- const sum=t=>a.filter(x=>x.type===t)
-  .reduce((s,x)=>s+num(x.amount),0);
+ if(t.type==='transfer')return '⇄';
 
- [
-  ['repIncome','income'],
-  ['repExpense','expense'],
-  ['repGas','gas'],
-  ['repRepair','repair'],
-  ['repFuelSave','fuelSaving'],
-  ['repFuelUse','fuelUse']
- ].forEach(([id,t])=>{
-  document.getElementById(id).textContent=fmt(sum(t));
- });
-
- const total=sum('income');
-
- const items=[
-  ['درآمد',total],
-  ['مصارف عادی',sum('expense')],
-  ['مصرف گاز',sum('gas')],
-  ['ترمیم موتر',sum('repair')],
-  ['پس‌انداز تیل',sum('fuelSaving')],
-  ['تیل‌گیری',sum('fuelUse')],
-  ['پرداخت به فامیل',sum('family')]
- ];
-
- document.getElementById('reportDetails').innerHTML=
-  items.map(([n,v])=>`
-   <div class="bar-wrap">
-    <div class="bar-label"><span>${n}</span><b>${fmt(v)}</b></div>
-    <div class="bar"><i style="width:${total?Math.min(100,v/total*100):0}%"></i></div>
-   </div>
-  `).join('');
+ return '−';
 }
 
-function renderHistory(){
- const q=(document.getElementById('historySearch')?.value||'').toLowerCase();
-
- const a=allRecords().filter(x=>{
-  let ok=historyFilter==='all'||
-   (historyFilter==='fuel'?['fuelSaving','fuelUse'].includes(x.type):
-   historyFilter==='loan'?['loan','payment'].includes(x.type):
-   historyFilter==='family'?x.type==='family':
-   x.type===historyFilter);
-
-  return ok&&(
-   `${x.title} ${x.note||''} ${x.date||''} ${memberName(x.memberId||'')}`
-  ).toLowerCase().includes(q);
- });
-
- document.getElementById('historyList').innerHTML=
-  a.length?a.map(recordHTML).join(''):
-  '<div class="empty">موردی پیدا نشد.</div>';
+function escapeHTML(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
 }
 
-function renderAll(){
- try{
-  renderHome();
-  renderFamily();
-
-  if(document.getElementById('page-reports').classList.contains('active'))
-   renderReports();
-
-  if(document.getElementById('page-history').classList.contains('active'))
-   renderHistory();
-
- }catch(error){
-  console.error('Rendering error:',error);
-  toast('در نمایش اطلاعات خطا رخ داد. اطلاعات ذخیره‌شده حذف نشده است.');
+function renderEntries(target,items){
+ if(!items.length){
+  $(target).innerHTML='<div class="empty">هنوز معامله‌ای ثبت نشده است.</div>';
+  return;
  }
+
+ $(target).innerHTML=items.map(t=>`
+  <div class="entry">
+   <div>
+    <div class="entry-title">
+     ${typeName(t.type)}${t.person?' · '+escapeHTML(t.person):''}
+    </div>
+    <div class="entry-sub">
+     ${escapeHTML(t.date||'')}
+     ${t.note?' · '+escapeHTML(t.note):''}
+    </div>
+   </div>
+   <div style="display:flex;align-items:center;gap:7px">
+    <div class="entry-amount ${signed(t)==='+'?'plus':signed(t)==='−'?'minus':''}">
+     ${signed(t)} ${money(t.amount)}
+    </div>
+    <button title="حذف معامله" onclick="deleteEntry('${t.id}')">✕</button>
+   </div>
+  </div>
+ `).join('');
 }
 
-function showPage(p){
- document.querySelectorAll('.page').forEach(x=>
-  x.classList.toggle('active',x.id==='page-'+p)
+function render(){
+ renderWallets();
+
+ const sorted=[...data.transactions].sort(
+  (a,b)=>(b.created||'').localeCompare(a.created||'')
  );
 
- document.querySelectorAll('.nav [data-page]').forEach(x=>
-  x.classList.toggle('active',x.dataset.page===p)
+ renderEntries('recentList',sorted.slice(0,5));
+
+ renderEntries(
+  'allList',
+  currentFilter==='all'
+   ?sorted
+   :sorted.filter(t=>t.type===currentFilter)
  );
 
- if(p==='family')renderFamily();
- if(p==='history')renderHistory();
- if(p==='reports')renderReports();
+ const income=data.transactions
+  .filter(t=>t.type==='income')
+  .reduce((s,t)=>s+t.amount,0);
+
+ const expenses=data.transactions
+  .filter(t=>['expense','repair','fuel','gas'].includes(t.type))
+  .reduce((s,t)=>s+t.amount,0);
+
+ const loans=data.transactions
+  .filter(t=>t.type==='loan')
+  .reduce((s,t)=>s+t.amount,0);
+
+ $('reportSummary').innerHTML=`
+  <div class="report-row">
+   <span>مجموع درآمد ثبت‌شده</span>
+   <strong class="plus">${money(income)} AFN</strong>
+  </div>
+  <div class="report-row">
+   <span>مجموع مصارف و ترمیم</span>
+   <strong class="minus">${money(expenses)} AFN</strong>
+  </div>
+  <div class="report-row">
+   <span>قرضه‌های داده‌شده</span>
+   <strong>${money(loans)} AFN</strong>
+  </div>
+  <div class="report-row">
+   <span>تعداد معاملات</span>
+   <strong>${data.transactions.length}</strong>
+  </div>
+ `;
+
+ $('gasSetting').value=data.settings.gas;
+ $('fuelSetting').value=data.settings.fuel;
 }
 
-document.querySelectorAll('.nav [data-page]').forEach(b=>
- b.addEventListener('click',()=>showPage(b.dataset.page))
-);
-
-document.getElementById('periodTabs').addEventListener('click',e=>{
- const b=e.target.closest('[data-period]');
- if(!b)return;
-
- reportPeriod=b.dataset.period;
-
- document.querySelectorAll('#periodTabs .tab').forEach(x=>
-  x.classList.toggle('active',x===b)
- );
-
- renderReports();
-});
-
-document.getElementById('historyTabs').addEventListener('click',e=>{
- const b=e.target.closest('[data-filter]');
- if(!b)return;
-
- historyFilter=b.dataset.filter;
-
- document.querySelectorAll('#historyTabs .tab').forEach(x=>
-  x.classList.toggle('active',x===b)
- );
-
- renderHistory();
-});
-
-function closeModal(){
- document.getElementById('modalBg').classList.remove('show');
- editing=null;
+function openForm(type='income'){
+ $('entryForm').reset();
+ $('entryDate').value=today();
+ $('typeSelect').value=type;
+ $('entryType').value=type;
+ changeType();
+ $('entryModal').classList.add('show');
 }
 
-function selectFunds(selected='free',includeGas=false){
- const keys=includeGas?
-  ['car','personal','free','gas','fuel']:
-  ['car','personal','free'];
-
- return `<label>صندوق</label><select name="fund">
-  ${keys.map(k=>`<option value="${k}" ${selected===k?'selected':''}>${fundName(k)}</option>`).join('')}
- </select>`;
+function closeForm(){
+ $('entryModal').classList.remove('show');
 }
 
-function openForm(type,id=null){
- formType=type;
- editing=id?{type,id}:null;
+function changeType(){
+ const t=$('typeSelect').value;
 
- let old=id?findRecord(type,id):null;
+ $('entryType').value=t;
+ $('formTitle').textContent=typeName(t);
 
- if(type==='payment'&&id&&!old)old={loanId:id};
+ $('toWalletField').style.display=t==='transfer'?'block':'none';
+ $('directionField').style.display=t==='cash'?'block':'none';
+ $('personField').style.display=['loan','repay'].includes(t)?'block':'none';
+ $('walletField').style.display='block';
 
- const titles={
-  income:'ثبت درآمد روزانه',
-  expense:'ثبت مصرف عادی',
-  gas:'ثبت مصرف اضافی گاز',
-  repair:'ثبت ترمیم موتر',
-  transfer:'انتقال میان صندوق‌ها',
-  cash:'ثبت پول داخل یا خارج',
-  loan:'ثبت قرضه',
-  payment:'ثبت پرداخت قرضه',
-  member:old?'ویرایش عضو فامیل':'افزودن عضو فامیل',
-  family:'ثبت پول حساب فامیل',
-  fuelUse:'ثبت تیل‌گیری',
-  fuelSaving:'ویرایش پس‌انداز روزانه تیل'
+ const hints={
+  income:'مبلغ درآمد واردشده به شکل خودکار تقسیم می‌شود: سهم گاز تا سقف تعیین‌شده، سپس موتر، شخصی و آزاد.',
+  expense:'مبلغ از صندوق انتخاب‌شده کم می‌شود.',
+  repair:'هزینه ترمیم از صندوق انتخاب‌شده کم می‌شود.',
+  transfer:'مبلغ از صندوق اول کم و به صندوق دوم اضافه می‌شود.',
+  loan:'قرضه داده‌شده از صندوق انتخابی کم می‌شود.',
+  repay:'پول بازپرداخت‌شده به صندوق انتخابی اضافه می‌شود.',
+  cash:'پول داخل به صندوق اضافه و پول خارج از آن کم می‌شود.',
+  fuel:'مصرف تیل از صندوق انتخابی کم می‌شود.',
+  gas:'مصرف گاز از صندوق انتخابی کم می‌شود.'
  };
 
- document.getElementById('modalTitle').textContent=titles[type]||'ثبت اطلاعات';
-
- const date=old?.date||today();
- const amount=old?.amount??'';
- const note=old?.note||'';
-
- const dateField=`<label>تاریخ هجری شمسی</label><input name="date" value="${esc(date)}" placeholder="1405/08/06" required>`;
-
- const amountField=`<label>مبلغ (افغانی)</label><input name="amount" type="number" min="1" step="1" value="${amount}" placeholder="مثلاً 500" required>`;
-
- const noteField=`<label>یادداشت</label><textarea name="note">${esc(note)}</textarea>`;
-
- let body='';
-
- if(type==='income')
-  body=amountField+dateField+noteField+
-  '<div class="notice" style="margin-top:12px">از درآمد جدید، ابتدا ۲۰۰ افغانی به حساب گاز اختصاص می‌یابد؛ باقی‌مانده میان سه صندوق تقسیم می‌شود.</div>';
-
- if(type==='expense')
-  body=amountField+selectFunds(old?.fund||'free')+
-  `<label>عنوان مصرف</label><input name="title" value="${esc(old?.title||'مصرف عادی')}" required>`+
-  dateField+noteField;
-
- if(type==='gas')
-  body=amountField+
-  `<div class="notice">موجودی حساب گاز: ${fmt(getBalances().gas)} افغانی.</div>`+
-  dateField+noteField;
-
- if(type==='repair')
-  body=amountField+
-  `<label>عنوان ترمیم</label><input name="title" value="${esc(old?.title||'ترمیم موتر')}" required>`+
-  dateField+noteField;
-
- if(type==='transfer')
-  body=amountField+
-  `<label>از صندوق</label><select name="from">${['car','personal','free','gas','fuel'].map(k=>`<option value="${k}" ${old?.from===k?'selected':''}>${fundName(k)}</option>`).join('')}</select>`+
-  `<label>به صندوق</label><select name="to">${['car','personal','free','gas','fuel'].map(k=>`<option value="${k}" ${old?.to===k?'selected':''}>${fundName(k)}</option>`).join('')}</select>`+
-  dateField+noteField;
-
- if(type==='cash')
-  body=amountField+
-  `<label>نوع عملیات</label><select name="direction"><option value="in" ${old?.direction!=='out'?'selected':''}>پول داخل صندوق</option><option value="out" ${old?.direction==='out'?'selected':''}>پول خارج از صندوق</option></select>`+
-  selectFunds(old?.fund||'free')+
-  `<label>عنوان</label><input name="title" value="${esc(old?.title||'پول نقدی')}">`+
-  dateField+noteField;
-
- if(type==='loan')
-  body=amountField+
-  `<label>نوع قرضه</label><select name="direction"><option value="taken" ${old?.direction!=='given'?'selected':''}>قرض گرفته‌ام</option><option value="given" ${old?.direction==='given'?'selected':''}>قرض داده‌ام</option></select>`+
-  selectFunds(old?.fund||'free')+
-  `<label>نام شخص</label><input name="person" value="${esc(old?.person||'')}">`+
-  dateField+noteField;
-
- if(type==='payment'){
-  const loanId=old?.loanId||(data.loans.some(l=>l.id===id)?id:'');
-
-  body=`<label>قرضه مربوط</label><select name="loanId" required>${data.loans.map(l=>`<option value="${l.id}" ${loanId===l.id?'selected':''}>${esc(l.person||l.title)} (${l.direction==='taken'?'قرض گرفته':'قرض داده'})</option>`).join('')}</select>`+
-  amountField+dateField+noteField;
- }
-
- if(type==='member')
-  body=`<label>نام عضو فامیل</label><input name="name" value="${esc(old?.name||'')}" required><label>شماره تماس</label><input name="phone" value="${esc(old?.phone||'')}"><label>یادداشت</label><textarea name="note">${esc(old?.note||'')}</textarea>`;
-
- if(type==='family')
-  body=`<label>عضو فامیل</label><select name="memberId">${data.familyMembers.map(m=>`<option value="${m.id}" ${old?.memberId===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select><label>نوع عملیات</label><select name="direction"><option value="given" ${old?.direction!=='returned'?'selected':''}>پول به عضو پرداخت کردم</option><option value="returned" ${old?.direction==='returned'?'selected':''}>عضو پول را پس داد</option></select>`+
-  amountField+selectFunds(old?.fund||'free')+dateField+noteField;
-
- if(type==='fuelUse')
-  body=amountField+
-  `<div class="notice">موجودی صندوق تیل: ${fmt(getBalances().fuel)} افغانی.</div>`+
-  dateField+noteField;
-
- if(type==='fuelSaving')
-  body=amountField+dateField+noteField+
-  '<div class="notice">این مورد از پول آزاد به صندوق تیل منتقل می‌شود.</div>';
-
- document.getElementById('modalBody').innerHTML=
-  `<form id="entryForm">${body}<button class="btn full" type="submit">${old?'ذخیره تغییرات':'ذخیره اطلاعات'}</button></form>`;
-
- document.getElementById('modalBg').classList.add('show');
-
- document.getElementById('entryForm').addEventListener('submit',submitForm);
+ $('formHint').textContent=hints[t]||'';
 }
 
-function submitForm(e){
+function allocateIncome(amount){
+ const gas=Math.min(Number(data.settings.gas)||0,amount);
+ const rest=amount-gas;
+ const car=rest>=450?100:Math.floor(rest*.2/10)*10;
+ const personal=Math.floor((rest-car)/2);
+ const free=rest-car-personal;
+
+ return {gas,car,personal,free};
+}
+
+$('entryForm').addEventListener('submit',async e=>{
  e.preventDefault();
 
- const v=Object.fromEntries(new FormData(e.target).entries());
- const n=num(v.amount);
- const date=v.date||today();
+ const type=$('typeSelect').value;
+ const amount=Math.round(Number($('amount').value));
+ const date=$('entryDate').value.trim();
 
- if(formType!=='member'&&(!n||n<=0)){
-  toast('مبلغ را درست وارد کنید');
+ if(!Number.isFinite(amount)||amount<=0){
+  toast('مبلغ معتبر وارد کنید.');
   return;
  }
 
- if(formType==='member'){
-  const old=editing?findRecord('member',editing.id):null;
-
-  if(!v.name?.trim()){
-   toast('نام عضو را وارد کنید');
-   return;
-  }
-
-  if(old){
-   Object.assign(old,{
-    name:v.name.trim(),
-    phone:v.phone||'',
-    note:v.note||''
-   });
-  }else{
-   data.familyMembers.push({
-    id:uid(),
-    name:v.name.trim(),
-    phone:v.phone||'',
-    note:v.note||''
-   });
-  }
-
-  if(save()){
-   closeModal();
-   toast('اطلاعات عضو ذخیره شد');
-  }
+ if(!/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(date)){
+  toast('تاریخ را به شکل 1405/01/01 وارد کنید.');
   return;
  }
 
- if(formType==='family'&&!v.memberId){
-  toast('ابتدا عضو فامیل ثبت کنید');
+ const wallet=$('wallet').value;
+ const toWallet=$('toWallet').value;
+
+ if(type==='transfer'&&wallet===toWallet){
+  toast('صندوق مبدأ و مقصد باید متفاوت باشد.');
   return;
  }
 
- if(formType==='payment'&&!v.loanId){
-  toast('قرضه را انتخاب کنید');
+ const balances=getBalances();
+
+ if(
+  ['expense','repair','transfer','loan','fuel','gas'].includes(type)&&
+  balances[wallet]<amount
+ ){
+  toast('موجودی این صندوق کافی نیست.');
   return;
  }
 
- const collection=collections[formType];
- const old=editing?findRecord(formType,editing.id):null;
-
- const item={
-  ...v,
-  id:old?.id||uid(),
-  amount:n,
+ const t={
+  id:uid(),
+  type,
+  amount,
   date,
-  note:v.note||''
+  wallet,
+  note:$('note').value.trim(),
+  person:$('person').value.trim(),
+  created:new Date().toISOString()
  };
 
- if(formType==='income'){
-  item.allocations=allocations(n);
-  item.title='درآمد روزانه';
- }
+ if(type==='income')t.alloc=allocateIncome(amount);
+ if(type==='transfer')t.toWallet=toWallet;
+ if(type==='cash')t.direction=$('direction').value;
 
- if(formType==='expense')item.title=v.title||'مصرف';
- if(formType==='gas')item.title='مصرف اضافی گاز';
- if(formType==='repair')item.title=v.title||'ترمیم موتر';
+ data.transactions.push(t);
 
- if(formType==='transfer'){
-  if(v.from===v.to){
-   toast('صندوق‌ها باید متفاوت باشند');
-   return;
-  }
+ await persist();
+ render();
+ closeForm();
+ toast('معامله با موفقیت ثبت شد.');
+});
 
-  const available=getBalances()[v.from]+(old?.amount||0);
+async function deleteEntry(id){
+ if(!confirm('این معامله حذف شود؟ موجودی صندوق‌ها دوباره محاسبه می‌شود.'))return;
 
-  if(n>available){
-   toast('موجودی صندوق مبدا کافی نیست');
-   return;
-  }
+ data.transactions=data.transactions.filter(t=>t.id!==id);
 
-  item.title='انتقال پول';
- }
-
- if(formType==='expense'&&n>getBalances()[v.fund]+(old?.amount||0)){
-  toast('موجودی صندوق کافی نیست');
-  return;
- }
-
- if(formType==='repair'&&n>getBalances().car+(old?.amount||0)){
-  toast('موجودی صندوق موتر کافی نیست');
-  return;
- }
-
- if(formType==='gas'&&n>getBalances().gas+(old?.amount||0)){
-  toast('موجودی حساب گاز کافی نیست');
-  return;
- }
-
- if(formType==='cash'){
-  item.title=v.title||'پول نقدی';
-
-  if(v.direction==='out'&&n>getBalances()[v.fund]+(old?.amount||0)){
-   toast('موجودی صندوق کافی نیست');
-   return;
-  }
- }
-
- if(formType==='loan'){
-  item.title=(v.direction==='taken'?'قرض گرفته از ':'قرض داده به ')+(v.person||'شخص');
- }
-
- if(formType==='family'){
-  item.title=v.direction==='given'
-   ?'پرداخت به '+memberName(v.memberId)
-   :'برگشت پول از '+memberName(v.memberId);
-
-  if(v.direction==='given'&&n>getBalances()[v.fund]+(old?.amount||0)){
-   toast('موجودی صندوق کافی نیست');
-   return;
-  }
-
-  const s=familyStats(v.memberId);
-  const oldReturn=old?.direction==='returned'?old.amount:0;
-
-  if(v.direction==='returned'&&n>s.balance+oldReturn){
-   toast('مبلغ برگشتی بیشتر از باقی‌مانده است');
-   return;
-  }
- }
-
- if(formType==='payment'){
-  const loan=data.loans.find(l=>l.id===v.loanId);
-
-  if(!loan){
-   toast('قرضه پیدا نشد');
-   return;
-  }
-
-  const paid=data.loanPayments
-   .filter(p=>p.loanId===v.loanId&&p.id!==old?.id)
-   .reduce((s,p)=>s+num(p.amount),0);
-
-  const remaining=num(loan.amount)-paid;
-
-  if(n>remaining){
-   toast('مبلغ پرداخت بیشتر از باقی‌مانده قرضه است');
-   return;
-  }
-
-  item.title='پرداخت قرضه: '+(loan.person||'شخص');
-  item.fund=loan.fund||'free';
- }
-
- if(formType==='fuelUse'){
-  item.title='تیل‌گیری';
-
-  if(n>getBalances().fuel+(old?.amount||0)){
-   toast('موجودی صندوق تیل کافی نیست');
-   return;
-  }
- }
-
- if(formType==='fuelSaving'){
-  item.title=old?.title||'پس‌انداز روزانه تیل';
-  item.autoDaily=old?.autoDaily||false;
-  item.day=old?.day||'';
- }
-
- if(!collection||!Array.isArray(data[collection])){
-  toast('خطا در نوع ثبت اطلاعات');
-  return;
- }
-
- if(old){
-  const idx=data[collection].findIndex(x=>x.id===old.id);
-  if(idx>=0)data[collection][idx]=item;
- }else{
-  data[collection].push(item);
- }
-
- if(save()){
-  closeModal();
-  toast(old?'تغییرات ذخیره شد':'اطلاعات ذخیره شد');
- }
+ await persist();
+ render();
+ toast('معامله حذف شد.');
 }
 
-function openFamilyTransaction(id){
- if(!data.familyMembers.length){
-  toast('ابتدا عضو فامیل ثبت کنید');
-  return;
- }
+document.querySelectorAll('.nav button').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+  btn.classList.add('active');
 
- openForm('family');
-
- setTimeout(()=>{
-  const s=document.querySelector('[name="memberId"]');
-  if(s)s.value=id;
- },0);
-}
-
-function deleteRecord(type,id){
- const key=collections[type];
- if(!key)return;
-
- if(type==='loan'&&data.loanPayments.some(p=>p.loanId===id)){
-  if(!confirm('این قرضه پرداخت دارد. با حذف قرضه، تمام پرداخت‌های مربوط به آن نیز حذف می‌شوند. ادامه می‌دهید؟'))return;
-
-  data.loanPayments=data.loanPayments.filter(p=>p.loanId!==id);
-
- }else if(type==='fuelSaving'&&findRecord(type,id)?.autoDaily){
-  if(!confirm('این پس‌انداز روزانه حذف شود؟ مبلغ آن دوباره به پول آزاد برمی‌گردد.'))return;
-
- }else if(!confirm('این ثبت حذف شود؟ موجودی صندوق‌ها دوباره محاسبه می‌شود.')){
-  return;
- }
-
- data[key]=data[key].filter(x=>x.id!==id);
-
- if(save())toast('ثبت حذف شد');
-}
-
-function deleteMember(id){
- if(!confirm('عضو و تمام تراکنش‌های مربوط به او حذف شود؟'))return;
-
- data.familyTransactions=data.familyTransactions.filter(x=>x.memberId!==id);
- data.familyMembers=data.familyMembers.filter(x=>x.id!==id);
-
- if(save())toast('عضو و حساب‌های مربوط حذف شد');
-}
-
-function renderWeekdaySettings(){
- document.querySelectorAll('#weekdaySettings input').forEach(c=>{
-  c.checked=data.weekendDays.includes(Number(c.value));
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  $(btn.dataset.page).classList.add('active');
  });
+});
+
+$('filters').addEventListener('click',e=>{
+ const b=e.target.closest('button[data-filter]');
+ if(!b)return;
+
+ currentFilter=b.dataset.filter;
+
+ document.querySelectorAll('#filters .pill').forEach(x=>{
+  x.classList.toggle('active',x===b);
+ });
+
+ render();
+});
+
+async function saveSettings(){
+ data.settings.gas=Math.max(0,Number($('gasSetting').value)||0);
+ data.settings.fuel=Math.max(0,Number($('fuelSetting').value)||0);
+
+ await persist();
+ toast('تنظیمات ذخیره شد.');
 }
 
-function saveWeekdays(){
- data.weekendDays=[
-  ...document.querySelectorAll('#weekdaySettings input:checked')
- ].map(x=>Number(x.value));
+function exportBackup(){
+ const blob=new Blob([
+  JSON.stringify({
+   app:'hamrah-motor',
+   version:1,
+   exportedAt:new Date().toISOString(),
+   data
+  },null,2)
+ ],{type:'application/json'});
 
- data.gasUses=data.gasUses.filter(x=>!(x.autoDaily&&isHoliday(x.date)));
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
 
- if(save())toast('روزهای رخصتی ذخیره شد');
+ a.href=url;
+ a.download='hamrah-motor-backup-'+today().replaceAll('/','-')+'.json';
+
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),1500);
+
+ toast('فایل پشتیبان آماده شد.');
 }
 
-function setAttendance(status){
- const date=document.getElementById('attendanceDate').value.trim();
-
- if(!/^\d{4}\/\d{2}\/\d{2}$/.test(date)){
-  toast('تاریخ را به شکل 1405/08/06 وارد کنید');
-  return;
- }
-
- data.attendance[date]=status;
-
- if(status!=='present'){
-  data.gasUses=data.gasUses.filter(x=>!(x.autoDaily&&x.date===date));
- }else if(!data.weekendDays.includes(weekdayForSolar(date))){
-  addDailyGas(date);
- }
-
- if(save()){
-  const names={
-   present:'حاضر بودی',
-   absent:'عدم حضور ثبت شد',
-   holiday:'رخصتی ثبت شد'
-  };
-
-  document.getElementById('attendanceStatus').textContent=
-   names[status]+' برای '+date;
-
-  toast(names[status]);
- }
-}
-
-function backup(){
- try{
-  const blob=new Blob(
-   [JSON.stringify(data,null,2)],
-   {type:'application/json'}
-  );
-
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-
-  a.href=url;
-  a.download='hamrah-motor-backup-'+today().replaceAll('/','-')+'.json';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-
-  setTimeout(()=>URL.revokeObjectURL(url),1500);
-  toast('فایل پشتیبان آماده شد');
-
- }catch(error){
-  console.error(error);
-  toast('ساخت فایل پشتیبان ناموفق بود');
- }
-}
-
-function restoreBackup(e){
- const file=e.target.files[0];
+async function importBackup(event){
+ const file=event.target.files?.[0];
  if(!file)return;
 
- const r=new FileReader();
-
- r.onload=()=>{
-  try{
-   const x=JSON.parse(r.result);
-
-   if(!x||typeof x!=='object'||!Array.isArray(x.income)){
-    throw new Error('Invalid backup');
-   }
-
-   const restored=normalizeData(x);
-   const previous=localStorage.getItem(STORAGE_KEY);
-
-   if(previous){
-    localStorage.setItem(RECOVERY_KEY,previous);
-   }
-
-   const serialized=JSON.stringify(restored);
-   localStorage.setItem(STORAGE_KEY,serialized);
-
-   if(localStorage.getItem(STORAGE_KEY)!==serialized){
-    throw new Error('Verification failed');
-   }
-
-   data=restored;
-   storageError=false;
-
-   renderAll();
-   renderWeekdaySettings();
-   toast('پشتیبان با موفقیت بازیابی شد');
-
-  }catch(err){
-   console.error(err);
-   toast('فایل پشتیبان معتبر نیست یا ذخیره نشد');
-  }
- };
-
- r.readAsText(file);
- e.target.value='';
-}
-
-/* آغاز امن برنامه */
-
-function initializeApp(){
  try{
-  document.getElementById('today').textContent=today();
-  document.getElementById('attendanceDate').value=today();
+  const obj=JSON.parse(await file.text());
+  const candidate=validData(obj.data)?obj.data:obj;
 
-  renderWeekdaySettings();
+  if(!validData(candidate))throw new Error('فایل معتبر نیست');
 
-  if(!storageError){
-   ensureDailyGas();
-   addDailyFuel();
+  if(!confirm('اطلاعات فعلی با اطلاعات فایل پشتیبان جایگزین شود؟'))return;
 
-   /*
-    * ذخیره اولیه فقط وقتی انجام می‌شود که اطلاعات اصلی
-    * با موفقیت خوانده شده باشد.
-    */
-   save();
-  }else{
-   toast('خطا در خواندن اطلاعات. اطلاعات قبلی بازنویسی نشده است.');
+  const previous=data;
+  data=normalize(candidate);
+
+  try{
+   await persist();
+   render();
+   toast('پشتیبان با موفقیت بازیابی شد.');
+  }catch(err){
+   data=previous;
+   throw err;
   }
-
-  renderAll();
-
-  if('serviceWorker' in navigator){
-   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./sw.js')
-     .catch(error=>console.error('Service worker:',error));
-   });
-  }
-
- }catch(error){
-  console.error('Initialization error:',error);
-  toast('در آغاز برنامه خطا رخ داد. اطلاعات قبلی محفوظ است.');
+ }catch(err){
+  toast('بازیابی انجام نشد: فایل پشتیبان معتبر نیست.');
+  console.error(err);
+ }finally{
+  event.target.value='';
  }
 }
 
-initializeApp();
+async function initialize(){
+ $('headerDate').textContent=today();
 
+ try{
+  db=await openDB();
+ }catch(e){
+  console.error(e);
+  $('dbStatus').textContent='غیرفعال';
+ }
+
+ try{
+  await loadData();
+  render();
+  $('saveStatus').textContent='● ذخیره فعال';
+ }catch(e){
+  console.error(e);
+  toast('خطا در خواندن اطلاعات. فایل پشتیبان را بررسی کنید.');
+ }
+}
+
+window.addEventListener('pagehide',()=>{
+ try{
+  localStorage.setItem(RECOVERY_KEY,JSON.stringify(data));
+ }catch(e){}
+});
+
+initialize();
 </script>
 </body>
 </html>
