@@ -5,809 +5,402 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071910">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="همراه موتر">
 <title>همراه موتر | مدیریت مالی</title>
 <style>
-:root{--bg:#071910;--panel:#0d241b;--panel2:#102c21;--line:#244637;--gold:#d8b56a;--gold2:#f0d99b;--text:#f4f1e8;--muted:#9fb3a7;--green:#4fc18b;--red:#e57d78;--blue:#82b8dc;--shadow:0 14px 38px #0005}
+:root{--bg:#071910;--panel:#10271d;--panel2:#163528;--gold:#d7b568;--muted:#a8b8ad;--line:#294638;--white:#f4f5ef;--red:#ef7777;--green:#8ed0a4}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 80% -10%,#1b4933 0,transparent 38%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;min-height:100vh;padding-bottom:90px}
-header{padding:calc(18px + env(safe-area-inset-top)) 18px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff12;background:#071910d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
-.brand{display:flex;align-items:center;gap:11px}
-.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(145deg,#f1d99a,#a77b34);color:#17251b;display:grid;place-items:center;font-size:23px;font-weight:900;box-shadow:0 5px 18px #d8b56a33}
-.brand h1{font-size:17px;margin:0;color:var(--gold2)}
-.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
-.top-date{font-size:11px;color:var(--muted);text-align:left}
-main{max-width:760px;margin:auto;padding:17px 14px 30px}
-.welcome{display:flex;justify-content:space-between;align-items:end;margin:6px 2px 15px}
-.welcome h2{font-size:20px;margin:0 0 5px}
-.welcome p{margin:0;color:var(--muted);font-size:12px}
-.status{font-size:10px;color:var(--green);border:1px solid #4fc18b44;border-radius:20px;padding:6px 9px}
-.total-card{padding:20px;border:1px solid #cba65b55;border-radius:22px;background:linear-gradient(130deg,#1c3c2b,#10291e 60%,#183725);box-shadow:var(--shadow);position:relative;overflow:hidden}
-.total-card:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #d8b56a22;border-radius:50%;left:-65px;top:-80px;box-shadow:0 0 0 18px #d8b56a08,0 0 0 38px #d8b56a06}
-.total-label{font-size:12px;color:#d6d2c4}
-.total-number{font-size:32px;font-weight:800;color:var(--gold2);margin:8px 0 4px;direction:ltr;text-align:right;letter-spacing:.5px}
-.total-foot{font-size:11px;color:#a9c0b0}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:23px 2px 11px}
-.section-head h3{font-size:14px;margin:0}
-.section-head span{font-size:10px;color:var(--muted)}
+body{margin:0;background:radial-gradient(circle at 80% -10%,#1d4833 0,transparent 35%),var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;padding:0 0 35px}
+header{padding:25px 18px 18px;background:linear-gradient(135deg,#102c20,#071910);border-bottom:1px solid var(--line)}
+.brand{color:var(--gold);font-size:12px;letter-spacing:2px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.head h1{font-size:25px;margin:8px 0}
+.date{color:var(--muted);font-size:12px}
+main{max-width:760px;margin:auto;padding:15px}
+.total{background:linear-gradient(135deg,#b18b43,#e4c77f);color:#17251b;border-radius:20px;padding:18px;margin:0 0 14px;box-shadow:0 12px 28px #0005}
+.total small{opacity:.8}
+.total strong{display:block;font-size:30px;margin-top:7px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.wallet{background:linear-gradient(145deg,#102b20,#0c2119);border:1px solid var(--line);border-radius:17px;padding:14px;min-height:105px;position:relative}
-.wallet-top{display:flex;justify-content:space-between;align-items:center}
-.wallet-icon{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;background:#d8b56a18;color:var(--gold2);font-size:16px}
-.wallet small{color:var(--muted);font-size:11px}
-.wallet strong{display:block;font-size:19px;margin-top:12px;direction:ltr;text-align:right}
-.wallet .unit{font-size:10px;color:var(--muted);font-weight:400}
-.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.action{border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--text);padding:13px 5px;text-align:center;font:inherit;cursor:pointer}
-.action b{display:block;font-size:20px;color:var(--gold);margin-bottom:6px}
-.action span{font-size:11px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin-top:12px}
-.panel h3{font-size:14px;margin:0 0 13px}
-.field{margin-bottom:12px}
-.field label{display:block;font-size:11px;color:var(--muted);margin:0 2px 6px}
-.field input,.field select,.field textarea{width:100%;background:#081b13;border:1px solid #2a4b3a;border-radius:11px;color:var(--text);padding:12px;font:inherit;font-size:14px;outline:none}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
-.field textarea{min-height:65px;resize:vertical}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{border:0;border-radius:12px;padding:12px 15px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
-.btn-primary{background:linear-gradient(135deg,#eed697,#bd9148);color:#17251b;width:100%}
-.btn-ghost{background:#173426;color:var(--gold2);border:1px solid #42634e}
-.btn-danger{background:#492724;color:#ffb6ae}
-.nav{position:fixed;z-index:10;bottom:0;left:0;right:0;padding:9px 7px calc(9px + env(safe-area-inset-bottom));background:#081a12ee;border-top:1px solid #294535;backdrop-filter:blur(15px);display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.nav button{background:none;border:0;color:var(--muted);font:inherit;font-size:10px;padding:5px 2px;cursor:pointer}
-.nav button i{display:block;font-style:normal;font-size:19px;margin-bottom:3px}
-.nav button.active{color:var(--gold2)}
-.page{display:none}
-.page.active{display:block}
-.entry{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid #ffffff12;align-items:center}
-.entry:last-child{border:0}
-.entry-title{font-size:12px}
-.entry-sub{font-size:10px;color:var(--muted);margin-top:5px}
-.entry-amount{direction:ltr;text-align:left;font-weight:700;font-size:13px}
-.plus{color:var(--green)}
-.minus{color:var(--red)}
-.entry button{background:none;border:0;color:var(--muted);font-size:15px;padding:4px}
-.pills{display:flex;gap:7px;overflow:auto;padding-bottom:5px}
-.pill{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 12px;border-radius:20px;font:inherit;font-size:11px}
-.pill.active{background:#3b3420;color:var(--gold2);border-color:#8f7542}
-.empty{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+.fund,.panel{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px}
+.fund small{color:var(--muted);font-size:12px}
+.fund strong{display:block;font-size:21px;margin-top:9px;color:var(--gold)}
+.fund .sub{font-size:11px;color:var(--muted);margin-top:4px}
+.panel{margin-top:14px}
+.panel h2{font-size:16px;margin:0 0 13px;color:var(--gold)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:15px 0}
+.tabs button{padding:11px 4px;font-size:12px}
+button{border:0;border-radius:11px;background:var(--gold);color:#17251b;padding:12px 15px;font-weight:700;font-size:14px;cursor:pointer}
+button.secondary{background:#254535;color:var(--white);border:1px solid var(--line)}
+input,select{width:100%;background:#081a12;color:var(--white);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:15px;outline:none}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wide{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.hint{font-size:12px;color:var(--muted);line-height:1.8;margin-top:10px}
+.rowitem{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.rowitem:last-child{border:0}
+.positive{color:var(--green)}
+.negative{color:var(--red)}
 .muted{color:var(--muted)}
-.notice{font-size:11px;color:var(--muted);line-height:1.8;background:#10291e;padding:10px;border-radius:10px;margin:10px 0}
-.modal{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:end;justify-content:center;padding:12px}
-.modal.show{display:flex}
-.modal-box{width:100%;max-width:560px;max-height:90vh;overflow:auto;background:#0d241b;border:1px solid var(--line);border-radius:22px;padding:17px 15px calc(18px + env(safe-area-inset-bottom));box-shadow:var(--shadow)}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-.modal-head h3{margin:0;font-size:16px}
-.close{background:#1a3829;color:var(--text);border:0;border-radius:9px;padding:7px 11px;font-size:18px}
-.toast{position:fixed;z-index:40;bottom:90px;left:50%;transform:translateX(-50%);background:#e7d39f;color:#17251b;padding:11px 16px;border-radius:12px;font-size:12px;font-weight:700;display:none;max-width:90%;text-align:center}
-.toast.show{display:block}
-.report-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ffffff12;font-size:12px}
-.report-row strong{direction:ltr}
-@media(min-width:600px){main{padding-top:24px}.grid{grid-template-columns:repeat(3,1fr)}.modal{align-items:center}.actions{grid-template-columns:repeat(6,1fr)}}
+.hidden{display:none}
+.empty{text-align:center;color:var(--muted);padding:18px;font-size:13px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(5,1fr)}.fund{padding:12px 10px}.fund strong{font-size:18px}}
 </style>
 </head>
 <body>
 <header>
- <div class="brand"><div class="logo">م</div><div><h1>همراه موتر</h1><small>سیستم مدیریت مالی شخصی</small></div></div>
- <div class="top-date" id="headerDate">---</div>
+<div class="head">
+<div>
+<div class="brand">HAMRAH MOTOR</div>
+<h1>همراه موتر</h1>
+<div class="date" id="today"></div>
+</div>
+<div style="font-size:34px">🚘</div>
+</div>
 </header>
 
 <main>
-<section class="page active" id="home">
- <div class="welcome"><div><h2>داشبورد مالی</h2><p>خلاصه وضعیت صندوق‌های شما</p></div><span class="status" id="saveStatus">● ذخیره فعال</span></div>
- <div class="total-card"><div class="total-label">مجموع دارایی صندوق‌ها</div><div class="total-number" id="grandTotal">0</div><div class="total-foot">افغانی · موجودی فعلی</div></div>
- <div class="section-head"><h3>صندوق‌های شما</h3><span>موجودی به افغانی</span></div>
- <div class="grid" id="walletGrid"></div>
- <div class="section-head"><h3>عملیات سریع</h3><span>ثبت آسان معاملات</span></div>
- <div class="actions">
-  <button class="action" onclick="openForm('income')"><b>＋</b><span>درآمد روزانه</span></button>
-  <button class="action" onclick="openForm('expense')"><b>−</b><span>مصارف</span></button>
-  <button class="action" onclick="openForm('transfer')"><b>⇄</b><span>انتقال پول</span></button>
-  <button class="action" onclick="openForm('repair')"><b>🔧</b><span>ترمیم موتر</span></button>
-  <button class="action" onclick="openForm('loan')"><b>↗</b><span>قرضه</span></button>
-  <button class="action" onclick="openForm('cash')"><b>＋</b><span>پول داخل/خارج</span></button>
- </div>
- <div class="section-head"><h3>آخرین فعالیت‌ها</h3><span>۵ معامله اخیر</span></div>
- <div class="panel" id="recentList"></div>
+<div class="total">
+<small>مجموع موجودی تمام صندوق‌ها</small>
+<strong id="total">0 افغانی</strong>
+<small>مدیریت درآمد، مصارف و صندوق‌ها</small>
+</div>
+
+<div class="grid" id="funds"></div>
+
+<div class="tabs">
+<button onclick="show('income')">درآمد +</button>
+<button class="secondary" onclick="show('expense')">مصارف −</button>
+<button class="secondary" onclick="show('transfer')">انتقال</button>
+<button class="secondary" onclick="show('history')">تاریخچه</button>
+</div>
+
+<section class="panel" id="income">
+<h2>ثبت درآمد روزانه</h2>
+<div class="formgrid">
+<div class="wide">
+<label>مبلغ درآمد (افغانی)</label>
+<input id="incomeAmount" type="number" min="1" placeholder="مثلاً 450">
+</div>
+<div class="wide">
+<label>یادداشت</label>
+<input id="incomeNote" placeholder="درآمد کاری امروز">
+</div>
+</div>
+<div class="hint">
+تقسیم خودکار: ابتدا ۲۰۰ افغانی گاز؛ سپس ۴۰٪ پول باقی‌مانده برای صندوق موتر، با گرد کردن به نزدیک‌ترین ۱۰ افغانی. باقی پول میان پس‌انداز شخصی و پول آزاد تقسیم می‌شود.
+</div>
+<div class="actions">
+<button onclick="addIncome()">ثبت و تقسیم درآمد</button>
+</div>
 </section>
 
-<section class="page" id="transactions">
- <div class="welcome"><div><h2>تاریخچه معاملات</h2><p>تمام ثبت‌ها و تغییرات مالی</p></div></div>
- <div class="pills" id="filters">
-  <button class="pill active" data-filter="all">همه</button>
-  <button class="pill" data-filter="income">درآمد</button>
-  <button class="pill" data-filter="expense">مصارف</button>
-  <button class="pill" data-filter="transfer">انتقال</button>
-  <button class="pill" data-filter="loan">قرضه</button>
- </div>
- <div class="panel" id="allList"></div>
+<section class="panel hidden" id="expense">
+<h2>ثبت مصرف</h2>
+<div class="formgrid">
+<div>
+<label>مبلغ</label>
+<input id="expenseAmount" type="number" min="1" placeholder="مبلغ">
+</div>
+<div>
+<label>از کدام صندوق؟</label>
+<select id="expenseFund">
+<option value="free">پول آزاد</option>
+<option value="car">صندوق موتر</option>
+<option value="personal">پس‌انداز شخصی</option>
+<option value="gas">گاز موتر</option>
+<option value="fuel">تیل موتر</option>
+</select>
+</div>
+<div class="wide">
+<label>شرح مصرف</label>
+<input id="expenseNote" placeholder="مثلاً ترمیم موتر">
+</div>
+</div>
+<div class="actions">
+<button onclick="addExpense()">ثبت مصرف</button>
+</div>
 </section>
 
-<section class="page" id="reports">
- <div class="welcome"><div><h2>گزارش مالی</h2><p>مرور خلاصه وضعیت ثبت‌ها</p></div></div>
- <div class="panel"><h3>گزارش تمام معاملات</h3><div id="reportSummary"></div></div>
- <div class="panel"><h3>موجودی صندوق‌ها</h3><div id="reportWallets"></div></div>
+<section class="panel hidden" id="transfer">
+<h2>انتقال میان صندوق‌ها</h2>
+<div class="formgrid">
+<div>
+<label>از صندوق</label>
+<select id="fromFund"></select>
+</div>
+<div>
+<label>به صندوق</label>
+<select id="toFund"></select>
+</div>
+<div class="wide">
+<label>مبلغ انتقال</label>
+<input id="transferAmount" type="number" min="1" placeholder="مبلغ">
+</div>
+</div>
+<div class="actions">
+<button onclick="transfer()">انجام انتقال</button>
+</div>
+<div class="hint">
+هر روز به شکل خودکار ۳۰ افغانی از پول آزاد به صندوق تیل منتقل می‌شود. این انتقال در هر روز فقط یک‌بار ثبت می‌گردد.
+</div>
 </section>
 
-<section class="page" id="settings">
- <div class="welcome"><div><h2>تنظیمات و پشتیبان</h2><p>امنیت اطلاعات برنامه</p></div></div>
- <div class="panel">
-  <h3>پشتیبان‌گیری</h3>
-  <p class="muted" style="font-size:11px;line-height:1.8">یک نسخه از تمام اطلاعات را در فایل نگه‌دارید. این فایل را در جای امن ذخیره کنید.</p>
-  <button class="btn btn-primary" onclick="exportBackup()">دریافت فایل پشتیبان</button>
-  <div style="height:10px"></div>
-  <label class="btn btn-ghost" style="display:block;text-align:center">بازیابی فایل پشتیبان<input type="file" accept="application/json,.json" id="restoreFile" hidden onchange="importBackup(event)"></label>
- </div>
- <div class="panel">
-  <h3>ذخیره‌سازی</h3>
-  <div class="report-row"><span>ذخیره‌سازی اصلی</span><strong>IndexedDB</strong></div>
-  <div class="report-row"><span>ذخیره کمکی</span><strong>Local Storage</strong></div>
-  <div class="report-row"><span>وضعیت</span><strong class="plus" id="dbStatus">فعال</strong></div>
-  <div class="notice">اطلاعات به شکل خودکار در همین دستگاه ذخیره می‌شود. برای اطمینان، هر چند وقت یک‌بار پشتیبان بگیرید. برنامه یا اطلاعات مرورگر را تا داشتن پشتیبان حذف نکنید.</div>
- </div>
- <div class="panel">
-  <h3>تنظیمات صندوق‌ها</h3>
-  <div class="field"><label>مقدار گاز روزانه (افغانی)</label><input id="gasSetting" type="number" min="0" value="200"></div>
-  <div class="field"><label>پس‌انداز تیل روزانه (افغانی)</label><input id="fuelSetting" type="number" min="0" value="30"></div>
-  <button class="btn btn-primary" onclick="saveSettings()">ذخیره تنظیمات</button>
- </div>
+<section class="panel hidden" id="history">
+<h2>تاریخچه معاملات</h2>
+<div id="historyList"></div>
+<div class="actions">
+<button class="secondary" onclick="exportData()">پشتیبان‌گیری</button>
+<button class="secondary" onclick="document.getElementById('restoreFile').click()">بازیابی پشتیبان</button>
+<input class="hidden" id="restoreFile" type="file" accept="application/json" onchange="restoreData(event)">
+</div>
+</section>
+
+<section class="panel">
+<h2>مدیریت اطلاعات</h2>
+<div class="actions">
+<button class="secondary" onclick="exportData()">ذخیره فایل پشتیبان</button>
+<button class="secondary" onclick="document.getElementById('restoreFile').click()">بازیابی اطلاعات</button>
+</div>
+<div class="hint">اطلاعات در همین دستگاه ذخیره می‌شود. برای جلوگیری از ضایع‌شدن اطلاعات، هر چند وقت یک‌بار فایل پشتیبان بگیرید.</div>
 </section>
 </main>
 
-<nav class="nav">
- <button class="active" data-page="home"><i>⌂</i>خانه</button>
- <button data-page="transactions"><i>▤</i>تاریخچه</button>
- <button data-page="reports"><i>▥</i>گزارش‌ها</button>
- <button data-page="settings"><i>⚙</i>تنظیمات</button>
-</nav>
-
-<div class="modal" id="entryModal">
- <div class="modal-box">
-  <div class="modal-head"><h3 id="formTitle">ثبت معامله</h3><button class="close" onclick="closeForm()">×</button></div>
-  <form id="entryForm">
-   <input type="hidden" id="entryType">
-   <div class="field"><label>نوع معامله</label>
-    <select id="typeSelect" onchange="changeType()">
-     <option value="income">درآمد روزانه</option>
-     <option value="expense">مصارف</option>
-     <option value="repair">ترمیم موتر</option>
-     <option value="transfer">انتقال میان صندوق‌ها</option>
-     <option value="loan">قرضه داده‌شده</option>
-     <option value="repay">دریافت بازپرداخت قرضه</option>
-     <option value="cash">پول داخل/خارج صندوق</option>
-     <option value="fuel">مصرف تیل</option>
-     <option value="gas">مصرف گاز</option>
-    </select>
-   </div>
-   <div class="form-grid">
-    <div class="field"><label>مبلغ (افغانی)</label><input id="amount" type="number" min="1" step="1" required placeholder="مثلاً 500"></div>
-    <div class="field"><label>تاریخ هجری شمسی</label><input id="entryDate" type="text" required placeholder="1405/01/01"></div>
-   </div>
-   <div class="field" id="walletField"><label>صندوق</label>
-    <select id="wallet">
-     <option value="car">صندوق موتر</option>
-     <option value="personal">پس‌انداز شخصی</option>
-     <option value="free">پول آزاد</option>
-     <option value="gas">صندوق گاز</option>
-     <option value="fuel">صندوق تیل</option>
-    </select>
-   </div>
-   <div class="field" id="toWalletField" style="display:none"><label>انتقال به صندوق</label>
-    <select id="toWallet">
-     <option value="car">صندوق موتر</option>
-     <option value="personal">پس‌انداز شخصی</option>
-     <option value="free">پول آزاد</option>
-     <option value="gas">صندوق گاز</option>
-     <option value="fuel">صندوق تیل</option>
-    </select>
-   </div>
-   <div class="field" id="directionField" style="display:none"><label>نوع پول نقد</label><select id="direction"><option value="in">پول داخل</option><option value="out">پول خارج</option></select></div>
-   <div class="field" id="personField" style="display:none"><label>نام شخص / طرف حساب</label><input id="person" type="text" placeholder="نام شخص"></div>
-   <div class="field"><label>توضیحات</label><textarea id="note" placeholder="یادداشت اختیاری"></textarea></div>
-   <div class="notice" id="formHint">درآمد پس از کسر سهم گاز، میان صندوق‌های موتر، شخصی و آزاد تقسیم می‌شود.</div>
-   <button class="btn btn-primary" type="submit">ثبت و ذخیره معامله</button>
-  </form>
- </div>
-</div>
-<div class="toast" id="toast"></div>
-
 <script>
-'use strict';
+const KEY='hamrahMotor_v3';
 
-const DB_NAME='hamrahMotorStableDB';
-const DB_VERSION=1;
-const STORE='appdata';
-const STORAGE_KEY='hamrahMotor_v2';
-const RECOVERY_KEY='hamrahMotor_v2_recovery';
-const DATA_KEY='hamrahMotor_stable_v1';
-
-const WALLETS={
- car:{name:'صندوق موتر',icon:'🚘'},
- personal:{name:'پس‌انداز شخصی',icon:'👤'},
- free:{name:'پول آزاد',icon:'💵'},
- gas:{name:'صندوق گاز',icon:'⛽'},
- fuel:{name:'صندوق تیل',icon:'🛢️'}
+const names={
+car:'صندوق موتر',
+personal:'پس‌انداز شخصی',
+free:'پول آزاد',
+gas:'گاز موتر',
+fuel:'تیل موتر'
 };
 
-let db=null;
-let data={
- transactions:[],
- settings:{gas:200,fuel:30},
- createdAt:new Date().toISOString()
+const keys=Object.keys(names);
+
+let state={
+balances:{car:0,personal:0,free:0,gas:0,fuel:0},
+history:[],
+lastFuelDate:''
 };
-let currentFilter='all';
-let saveQueue=Promise.resolve();
 
-const $=id=>document.getElementById(id);
-
-function jalaliParts(date=new Date()){
- const parts=new Intl.DateTimeFormat(
-  'en-US-u-ca-persian-nu-latn',
-  {year:'numeric',month:'2-digit',day:'2-digit'}
- ).formatToParts(date);
- const o={};
- parts.forEach(p=>{
-  if(p.type!=='literal')o[p.type]=p.value;
- });
- return `${o.year}/${o.month}/${o.day}`;
+function load(){
+try{
+const x=JSON.parse(localStorage.getItem(KEY)||'null');
+if(x&&x.balances&&Array.isArray(x.history)){
+state={...state,...x,balances:{...state.balances,...x.balances}};
+}
+}catch(e){}
 }
 
-function today(){return jalaliParts();}
-
-function money(n){
- return Math.round(Number(n)||0).toLocaleString('en-US');
+function save(){
+localStorage.setItem(KEY,JSON.stringify(state));
+render();
 }
 
-function uid(){
- return 'T'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function fmt(n){
+return Math.round(n).toLocaleString('en-US')+' افغانی';
 }
 
-function toast(msg){
- const t=$('toast');
- t.textContent=msg;
- t.classList.add('show');
- setTimeout(()=>t.classList.remove('show'),2600);
+function solar(){
+return new Intl.DateTimeFormat('en-CA-u-ca-persian-nu-latn',{
+year:'numeric',month:'2-digit',day:'2-digit'
+}).format(new Date());
 }
 
-function openDB(){
- return new Promise((resolve,reject)=>{
-  if(!('indexedDB' in window)){
-   reject(new Error('IndexedDB در دسترس نیست'));
-   return;
-  }
-  const req=indexedDB.open(DB_NAME,DB_VERSION);
-  req.onupgradeneeded=()=>{
-   const d=req.result;
-   if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE);
-  };
-  req.onsuccess=()=>resolve(req.result);
-  req.onerror=()=>reject(req.error||new Error('خطای دیتابیس'));
- });
+function stamp(){
+return solar();
 }
 
-function idbGet(){
- return new Promise((resolve,reject)=>{
-  const tx=db.transaction(STORE,'readonly');
-  const r=tx.objectStore(STORE).get(DATA_KEY);
-  r.onsuccess=()=>resolve(r.result||null);
-  r.onerror=()=>reject(r.error);
- });
+function addHistory(type,amount,note,extra=''){
+state.history.unshift({
+type,amount,note,date:stamp(),extra
+});
 }
 
-function idbSet(value){
- return new Promise((resolve,reject)=>{
-  const tx=db.transaction(STORE,'readwrite');
-  tx.objectStore(STORE).put(value,DATA_KEY);
-  tx.oncomplete=()=>resolve(true);
-  tx.onerror=()=>reject(tx.error||new Error('ذخیره انجام نشد'));
-  tx.onabort=()=>reject(tx.error||new Error('ذخیره لغو شد'));
- });
+function round10(n){
+return Math.floor((n+5)/10)*10;
 }
 
-function validData(v){
- return !!v&&typeof v==='object'&&Array.isArray(v.transactions);
+function allocate(amount){
+let gas=Math.min(200,amount);
+let rest=amount-gas;
+let car=rest>0?Math.min(rest,round10(rest*.4)):0;
+let left=rest-car;
+let personal=Math.floor(left/20)*10;
+let free=left-personal;
+return {gas,car,personal,free};
 }
 
-function parseCandidate(raw){
- if(!raw)return null;
- try{
-  const x=JSON.parse(raw);
-  if(validData(x))return normalize(x);
- }catch(e){}
- return null;
+function addIncome(){
+const amount=Math.floor(Number(document.getElementById('incomeAmount').value));
+
+if(!Number.isFinite(amount)||amount<=0){
+return alert('مبلغ درآمد را درست وارد کنید.');
 }
 
-function normalize(x){
- return {
-  transactions:Array.isArray(x.transactions)?x.transactions:[],
-  settings:{
-   gas:Number(x.settings?.gas??200),
-   fuel:Number(x.settings?.fuel??30)
-  },
-  createdAt:x.createdAt||new Date().toISOString()
- };
+const a=allocate(amount);
+
+Object.keys(a).forEach(k=>{
+state.balances[k]+=a[k];
+});
+
+addHistory(
+'درآمد',
+amount,
+document.getElementById('incomeNote').value||'درآمد روزانه',
+`گاز ${a.gas} | موتر ${a.car} | پس‌انداز ${a.personal} | آزاد ${a.free}`
+);
+
+document.getElementById('incomeAmount').value='';
+document.getElementById('incomeNote').value='';
+save();
+alert('درآمد ثبت و میان صندوق‌ها تقسیم شد.');
 }
 
-async function loadData(){
- let primary=null;
+function addExpense(){
+const amount=Math.floor(Number(expenseAmount.value));
+const fund=expenseFund.value;
 
- try{
-  primary=await idbGet();
- }catch(e){
-  console.warn('IDB read:',e);
- }
+if(!amount||amount<1)return alert('مبلغ مصرف را وارد کنید.');
+if(state.balances[fund]<amount)return alert('موجودی این صندوق کافی نیست.');
 
- if(validData(primary)){
-  data=normalize(primary);
-  return;
- }
+state.balances[fund]-=amount;
+addHistory('مصرف',amount,expenseNote.value||'مصرف روزانه',names[fund]);
 
- let backup=null;
-
- try{
-  backup=
-   parseCandidate(localStorage.getItem(DATA_KEY))||
-   parseCandidate(localStorage.getItem(STORAGE_KEY))||
-   parseCandidate(localStorage.getItem(RECOVERY_KEY));
- }catch(e){
-  console.warn('local read:',e);
- }
-
- if(backup){
-  data=backup;
-  await persist();
-  return;
- }
-
- data={
-  transactions:[],
-  settings:{gas:200,fuel:30},
-  createdAt:new Date().toISOString()
- };
- await persist();
+expenseAmount.value='';
+expenseNote.value='';
+save();
 }
 
-function persist(){
- const snapshot=JSON.parse(JSON.stringify(data));
+function transfer(){
+const amount=Math.floor(Number(transferAmount.value));
+const from=fromFund.value;
+const to=toFund.value;
 
- saveQueue=saveQueue.then(async()=>{
-  const serialized=JSON.stringify(snapshot);
+if(!amount||amount<1)return alert('مبلغ انتقال را وارد کنید.');
+if(from===to)return alert('صندوق مبدأ و مقصد باید متفاوت باشد.');
+if(state.balances[from]<amount)return alert('موجودی صندوق مبدأ کافی نیست.');
 
-  try{
-   localStorage.setItem(RECOVERY_KEY,serialized);
-   localStorage.setItem(DATA_KEY,serialized);
-   localStorage.setItem(STORAGE_KEY,serialized);
-  }catch(e){
-   console.warn('local mirror:',e);
-  }
+state.balances[from]-=amount;
+state.balances[to]+=amount;
 
-  if(db){
-   await idbSet(snapshot);
-   const check=await idbGet();
+addHistory('انتقال',amount,names[from]+' ← '+names[to],'به '+names[to]);
 
-   if(!validData(check)||check.transactions.length!==snapshot.transactions.length){
-    throw new Error('تأیید ذخیره‌سازی ناموفق بود');
-   }
-  }
-
-  $('saveStatus').textContent='● ذخیره شد';
-  $('dbStatus').textContent='فعال';
- }).catch(e=>{
-  console.error(e);
-  $('saveStatus').textContent='● خطای ذخیره';
-  $('dbStatus').textContent='بررسی شود';
-  toast('ذخیره‌سازی با مشکل روبه‌رو شد؛ پشتیبان بگیرید.');
- });
-
- return saveQueue;
+transferAmount.value='';
+save();
 }
 
-function getBalances(){
- const b={car:0,personal:0,free:0,gas:0,fuel:0};
+function dailyFuel(){
+const d=stamp();
+if(state.lastFuelDate===d)return;
 
- for(const t of data.transactions){
-  const a=Number(t.amount)||0;
+const amount=Math.min(30,state.balances.free);
 
-  if(t.type==='income'){
-   for(const k of Object.keys(t.alloc||{})){
-    if(k in b)b[k]+=Number(t.alloc[k])||0;
-   }
-  }
-  else if(
-   t.type==='expense'||
-   t.type==='repair'||
-   t.type==='fuel'||
-   t.type==='gas'||
-   t.type==='loan'
-  ){
-   if(t.wallet in b)b[t.wallet]-=a;
-  }
-  else if(t.type==='repay'){
-   if(t.wallet in b)b[t.wallet]+=a;
-  }
-  else if(t.type==='transfer'){
-   if(t.wallet in b)b[t.wallet]-=a;
-   if(t.toWallet in b)b[t.toWallet]+=a;
-  }
-  else if(t.type==='cash'){
-   if(t.wallet in b)b[t.wallet]+=t.direction==='out'?-a:a;
-  }
- }
-
- return b;
+if(amount>0){
+state.balances.free-=amount;
+state.balances.fuel+=amount;
+addHistory('انتقال خودکار',amount,'انتقال روزانه پول آزاد به صندوق تیل','پول آزاد ← تیل موتر');
 }
 
-function renderWallets(){
- const b=getBalances();
- const total=Object.values(b).reduce((s,n)=>s+n,0);
-
- $('grandTotal').textContent=money(total);
-
- $('walletGrid').innerHTML=Object.entries(WALLETS).map(([k,w])=>`
-  <div class="wallet">
-   <div class="wallet-top">
-    <span class="wallet-icon">${w.icon}</span>
-    <small>${w.name}</small>
-   </div>
-   <strong>${money(b[k])} <span class="unit">AFN</span></strong>
-  </div>
- `).join('');
-
- $('reportWallets').innerHTML=Object.entries(WALLETS).map(([k,w])=>`
-  <div class="report-row">
-   <span>${w.name}</span>
-   <strong>${money(b[k])} AFN</strong>
-  </div>
- `).join('');
-}
-
-function typeName(t){
- return ({
-  income:'درآمد روزانه',
-  expense:'مصارف',
-  repair:'ترمیم موتر',
-  transfer:'انتقال پول',
-  loan:'قرضه داده‌شده',
-  repay:'دریافت بازپرداخت',
-  cash:'پول داخل/خارج',
-  fuel:'مصرف تیل',
-  gas:'مصرف گاز'
- })[t]||'معامله';
-}
-
-function signed(t){
- if(
-  t.type==='income'||
-  t.type==='repay'||
-  (t.type==='cash'&&t.direction==='in')
- )return '+';
-
- if(t.type==='transfer')return '⇄';
-
- return '−';
-}
-
-function escapeHTML(s){
- return String(s??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
- }[c]));
-}
-
-function renderEntries(target,items){
- if(!items.length){
-  $(target).innerHTML='<div class="empty">هنوز معامله‌ای ثبت نشده است.</div>';
-  return;
- }
-
- $(target).innerHTML=items.map(t=>`
-  <div class="entry">
-   <div>
-    <div class="entry-title">
-     ${typeName(t.type)}${t.person?' · '+escapeHTML(t.person):''}
-    </div>
-    <div class="entry-sub">
-     ${escapeHTML(t.date||'')}
-     ${t.note?' · '+escapeHTML(t.note):''}
-    </div>
-   </div>
-   <div style="display:flex;align-items:center;gap:7px">
-    <div class="entry-amount ${signed(t)==='+'?'plus':signed(t)==='−'?'minus':''}">
-     ${signed(t)} ${money(t.amount)}
-    </div>
-    <button title="حذف معامله" onclick="deleteEntry('${t.id}')">✕</button>
-   </div>
-  </div>
- `).join('');
+state.lastFuelDate=d;
+localStorage.setItem(KEY,JSON.stringify(state));
 }
 
 function render(){
- renderWallets();
+let total=keys.reduce((s,k)=>s+Number(state.balances[k]||0),0);
 
- const sorted=[...data.transactions].sort(
-  (a,b)=>(b.created||'').localeCompare(a.created||'')
- );
+document.getElementById('total').textContent=fmt(total);
 
- renderEntries('recentList',sorted.slice(0,5));
+document.getElementById('funds').innerHTML=keys.map(k=>`
+<div class="fund">
+<small>${names[k]}</small>
+<strong>${Number(state.balances[k]||0).toLocaleString('en-US')}</strong>
+<div class="sub">افغانی</div>
+</div>
+`).join('');
 
- renderEntries(
-  'allList',
-  currentFilter==='all'
-   ?sorted
-   :sorted.filter(t=>t.type===currentFilter)
- );
-
- const income=data.transactions
-  .filter(t=>t.type==='income')
-  .reduce((s,t)=>s+t.amount,0);
-
- const expenses=data.transactions
-  .filter(t=>['expense','repair','fuel','gas'].includes(t.type))
-  .reduce((s,t)=>s+t.amount,0);
-
- const loans=data.transactions
-  .filter(t=>t.type==='loan')
-  .reduce((s,t)=>s+t.amount,0);
-
- $('reportSummary').innerHTML=`
-  <div class="report-row">
-   <span>مجموع درآمد ثبت‌شده</span>
-   <strong class="plus">${money(income)} AFN</strong>
-  </div>
-  <div class="report-row">
-   <span>مجموع مصارف و ترمیم</span>
-   <strong class="minus">${money(expenses)} AFN</strong>
-  </div>
-  <div class="report-row">
-   <span>قرضه‌های داده‌شده</span>
-   <strong>${money(loans)} AFN</strong>
-  </div>
-  <div class="report-row">
-   <span>تعداد معاملات</span>
-   <strong>${data.transactions.length}</strong>
-  </div>
- `;
-
- $('gasSetting').value=data.settings.gas;
- $('fuelSetting').value=data.settings.fuel;
+document.getElementById('historyList').innerHTML=state.history.length?
+state.history.slice(0,100).map(h=>`
+<div class="rowitem">
+<div>
+<b>${h.type}</b>
+<div class="muted">${esc(h.note||'')} · ${h.date||''}</div>
+<div class="muted">${esc(h.extra||'')}</div>
+</div>
+<div class="${h.type==='مصرف'?'negative':'positive'}">
+${Number(h.amount).toLocaleString('en-US')}
+</div>
+</div>
+`).join(''):
+'<div class="empty">هنوز معامله‌ای ثبت نشده است.</div>';
 }
 
-function openForm(type='income'){
- $('entryForm').reset();
- $('entryDate').value=today();
- $('typeSelect').value=type;
- $('entryType').value=type;
- changeType();
- $('entryModal').classList.add('show');
+function esc(s){
+return String(s).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
 }
 
-function closeForm(){
- $('entryModal').classList.remove('show');
+function show(id){
+['income','expense','transfer','history'].forEach(x=>{
+document.getElementById(x).classList.toggle('hidden',x!==id);
+});
 }
 
-function changeType(){
- const t=$('typeSelect').value;
-
- $('entryType').value=t;
- $('formTitle').textContent=typeName(t);
-
- $('toWalletField').style.display=t==='transfer'?'block':'none';
- $('directionField').style.display=t==='cash'?'block':'none';
- $('personField').style.display=['loan','repay'].includes(t)?'block':'none';
- $('walletField').style.display='block';
-
- const hints={
-  income:'مبلغ درآمد واردشده به شکل خودکار تقسیم می‌شود: سهم گاز تا سقف تعیین‌شده، سپس موتر، شخصی و آزاد.',
-  expense:'مبلغ از صندوق انتخاب‌شده کم می‌شود.',
-  repair:'هزینه ترمیم از صندوق انتخاب‌شده کم می‌شود.',
-  transfer:'مبلغ از صندوق اول کم و به صندوق دوم اضافه می‌شود.',
-  loan:'قرضه داده‌شده از صندوق انتخابی کم می‌شود.',
-  repay:'پول بازپرداخت‌شده به صندوق انتخابی اضافه می‌شود.',
-  cash:'پول داخل به صندوق اضافه و پول خارج از آن کم می‌شود.',
-  fuel:'مصرف تیل از صندوق انتخابی کم می‌شود.',
-  gas:'مصرف گاز از صندوق انتخابی کم می‌شود.'
- };
-
- $('formHint').textContent=hints[t]||'';
+function exportData(){
+const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+const a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='hamrah-motor-backup-'+stamp()+'.json';
+a.click();
+URL.revokeObjectURL(a.href);
 }
 
-function allocateIncome(amount){
- const gas=Math.min(Number(data.settings.gas)||0,amount);
- const rest=amount-gas;
- const car=rest>=450?100:Math.floor(rest*.2/10)*10;
- const personal=Math.floor((rest-car)/2);
- const free=rest-car-personal;
+function restoreData(e){
+const f=e.target.files[0];
+if(!f)return;
 
- return {gas,car,personal,free};
+const r=new FileReader();
+
+r.onload=()=>{
+try{
+const x=JSON.parse(r.result);
+if(!x.balances||!Array.isArray(x.history))throw 0;
+
+if(!confirm('اطلاعات فعلی با پشتیبان جایگزین شود؟'))return;
+
+state={...state,...x,balances:{...state.balances,...x.balances}};
+save();
+alert('پشتیبان بازیابی شد.');
+}catch(_){
+alert('فایل پشتیبان معتبر نیست.');
+}
+};
+
+r.readAsText(f);
+e.target.value='';
 }
 
-$('entryForm').addEventListener('submit',async e=>{
- e.preventDefault();
+function init(){
+load();
+dailyFuel();
 
- const type=$('typeSelect').value;
- const amount=Math.round(Number($('amount').value));
- const date=$('entryDate').value.trim();
+document.getElementById('today').textContent='تاریخ امروز: '+stamp();
 
- if(!Number.isFinite(amount)||amount<=0){
-  toast('مبلغ معتبر وارد کنید.');
-  return;
- }
-
- if(!/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(date)){
-  toast('تاریخ را به شکل 1405/01/01 وارد کنید.');
-  return;
- }
-
- const wallet=$('wallet').value;
- const toWallet=$('toWallet').value;
-
- if(type==='transfer'&&wallet===toWallet){
-  toast('صندوق مبدأ و مقصد باید متفاوت باشد.');
-  return;
- }
-
- const balances=getBalances();
-
- if(
-  ['expense','repair','transfer','loan','fuel','gas'].includes(type)&&
-  balances[wallet]<amount
- ){
-  toast('موجودی این صندوق کافی نیست.');
-  return;
- }
-
- const t={
-  id:uid(),
-  type,
-  amount,
-  date,
-  wallet,
-  note:$('note').value.trim(),
-  person:$('person').value.trim(),
-  created:new Date().toISOString()
- };
-
- if(type==='income')t.alloc=allocateIncome(amount);
- if(type==='transfer')t.toWallet=toWallet;
- if(type==='cash')t.direction=$('direction').value;
-
- data.transactions.push(t);
-
- await persist();
- render();
- closeForm();
- toast('معامله با موفقیت ثبت شد.');
+['fromFund','toFund'].forEach(id=>{
+document.getElementById(id).innerHTML=keys.map(k=>
+`<option value="${k}">${names[k]}</option>`
+).join('');
 });
 
-async function deleteEntry(id){
- if(!confirm('این معامله حذف شود؟ موجودی صندوق‌ها دوباره محاسبه می‌شود.'))return;
+fromFund.value='free';
+toFund.value='fuel';
 
- data.transactions=data.transactions.filter(t=>t.id!==id);
-
- await persist();
- render();
- toast('معامله حذف شد.');
+render();
 }
 
-document.querySelectorAll('.nav button').forEach(btn=>{
- btn.addEventListener('click',()=>{
-  document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
-  btn.classList.add('active');
-
-  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
-  $(btn.dataset.page).classList.add('active');
- });
-});
-
-$('filters').addEventListener('click',e=>{
- const b=e.target.closest('button[data-filter]');
- if(!b)return;
-
- currentFilter=b.dataset.filter;
-
- document.querySelectorAll('#filters .pill').forEach(x=>{
-  x.classList.toggle('active',x===b);
- });
-
- render();
-});
-
-async function saveSettings(){
- data.settings.gas=Math.max(0,Number($('gasSetting').value)||0);
- data.settings.fuel=Math.max(0,Number($('fuelSetting').value)||0);
-
- await persist();
- toast('تنظیمات ذخیره شد.');
-}
-
-function exportBackup(){
- const blob=new Blob([
-  JSON.stringify({
-   app:'hamrah-motor',
-   version:1,
-   exportedAt:new Date().toISOString(),
-   data
-  },null,2)
- ],{type:'application/json'});
-
- const url=URL.createObjectURL(blob);
- const a=document.createElement('a');
-
- a.href=url;
- a.download='hamrah-motor-backup-'+today().replaceAll('/','-')+'.json';
-
- document.body.appendChild(a);
- a.click();
- a.remove();
-
- setTimeout(()=>URL.revokeObjectURL(url),1500);
-
- toast('فایل پشتیبان آماده شد.');
-}
-
-async function importBackup(event){
- const file=event.target.files?.[0];
- if(!file)return;
-
- try{
-  const obj=JSON.parse(await file.text());
-  const candidate=validData(obj.data)?obj.data:obj;
-
-  if(!validData(candidate))throw new Error('فایل معتبر نیست');
-
-  if(!confirm('اطلاعات فعلی با اطلاعات فایل پشتیبان جایگزین شود؟'))return;
-
-  const previous=data;
-  data=normalize(candidate);
-
-  try{
-   await persist();
-   render();
-   toast('پشتیبان با موفقیت بازیابی شد.');
-  }catch(err){
-   data=previous;
-   throw err;
-  }
- }catch(err){
-  toast('بازیابی انجام نشد: فایل پشتیبان معتبر نیست.');
-  console.error(err);
- }finally{
-  event.target.value='';
- }
-}
-
-async function initialize(){
- $('headerDate').textContent=today();
-
- try{
-  db=await openDB();
- }catch(e){
-  console.error(e);
-  $('dbStatus').textContent='غیرفعال';
- }
-
- try{
-  await loadData();
-  render();
-  $('saveStatus').textContent='● ذخیره فعال';
- }catch(e){
-  console.error(e);
-  toast('خطا در خواندن اطلاعات. فایل پشتیبان را بررسی کنید.');
- }
-}
-
-window.addEventListener('pagehide',()=>{
- try{
-  localStorage.setItem(RECOVERY_KEY,JSON.stringify(data));
- }catch(e){}
-});
-
-initialize();
+init();
 </script>
 </body>
 </html>
