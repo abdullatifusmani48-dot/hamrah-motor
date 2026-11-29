@@ -1,62 +1,55 @@
 
 'use strict';
 
-const CACHE_NAME = 'hamrah-motor-v9';
+/* نسخه جدید کش برنامه */
+const CACHE_NAME = 'hamrah-motor-v10';
 
-const BASE = self.registration.scope;
+/* مسیر اصلی برنامه در GitHub Pages */
+const BASE_URL = self.registration.scope;
+
+const INDEX_URL = new URL('./index.html', BASE_URL).href;
+const MANIFEST_URL = new URL('./manifest.json', BASE_URL).href;
 
 const APP_FILES = [
-  new URL('./index.html', BASE).href,
-  new URL('./manifest.json', BASE).href
+  INDEX_URL,
+  MANIFEST_URL
 ];
 
-const INDEX_URL = new URL('./index.html', BASE).href;
-
+/* نصب نسخه جدید */
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
 
-    // فایل‌ها جداگانه ذخیره می‌شوند؛
-    // شکست یک فایل اختیاری مانع نصب برنامه نمی‌شود.
-    await Promise.all(
-      APP_FILES.map(async url => {
-        try {
-          const response = await fetch(url, {
-            cache: 'reload'
-          });
+    for (const url of APP_FILES) {
+      try {
+        const response = await fetch(url, {
+          cache: 'reload'
+        });
 
-          if (response.ok) {
-            await cache.put(url, response);
-          }
-        } catch (error) {
-          console.warn('Cache file failed:', url, error);
+        if (response.ok) {
+          await cache.put(url, response.clone());
         }
-      })
-    );
+      } catch (error) {
+        console.warn('Cache installation failed:', url, error);
+      }
+    }
 
-    // اگر index.html هنوز در حافظه نباشد،
-    // نصب نسخه جدید متوقف نمی‌شود.
+    /* نسخه جدید فعال شود */
     await self.skipWaiting();
   })());
 });
 
+/* فعال‌سازی بدون حذف فوری کش‌های قبلی */
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-
-    await Promise.all(
-      keys
-        .filter(key =>
-          key.startsWith('hamrah-motor-') &&
-          key !== CACHE_NAME
-        )
-        .map(key => caches.delete(key))
-    );
-
     await self.clients.claim();
+
+    /* کش‌های قدیمی فعلاً حفظ می‌شوند.
+       حذف آن‌ها بعد از اطمینان از سلامت نسخه جدید انجام شود. */
   })());
 });
 
+/* مدیریت درخواست‌ها و حالت آفلاین */
 self.addEventListener('fetch', event => {
   const request = event.request;
 
@@ -66,7 +59,7 @@ self.addEventListener('fetch', event => {
 
   if (url.origin !== self.location.origin) return;
 
-  // درخواست بازکردن صفحه
+  /* بازکردن صفحه اصلی */
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
@@ -74,19 +67,26 @@ self.addEventListener('fetch', event => {
 
         if (response && response.ok) {
           const cache = await caches.open(CACHE_NAME);
-          await cache.put(INDEX_URL, response.clone());
+
+          await cache.put(
+            INDEX_URL,
+            response.clone()
+          );
         }
 
         return response;
+
       } catch (error) {
+        const cache = await caches.open(CACHE_NAME);
+
         const cached =
-          await caches.match(request) ||
-          await caches.match(INDEX_URL);
+          await cache.match(INDEX_URL) ||
+          await caches.match(request);
 
         if (cached) return cached;
 
         return new Response(
-          'برنامه هنوز در حافظه آفلاین ذخیره نشده است. یک‌بار با اینترنت بازش کنید.',
+          'برنامه در حافظه آفلاین پیدا نشد. یک‌بار با اینترنت برنامه را باز کنید.',
           {
             status: 503,
             headers: {
@@ -100,9 +100,11 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // فایل‌های دیگر برنامه
+  /* فایل‌های دیگر برنامه */
   event.respondWith((async () => {
-    const cached = await caches.match(request);
+    const cache = await caches.open(CACHE_NAME);
+
+    const cached = await cache.match(request);
 
     if (cached) return cached;
 
@@ -110,13 +112,19 @@ self.addEventListener('fetch', event => {
       const response = await fetch(request);
 
       if (response && response.ok) {
-        const cache = await caches.open(CACHE_NAME);
         await cache.put(request, response.clone());
       }
 
       return response;
+
     } catch (error) {
-      return new Response('', { status: 503 });
+      const oldCached = await caches.match(request);
+
+      if (oldCached) return oldCached;
+
+      return new Response('', {
+        status: 503
+      });
     }
   })());
 });
