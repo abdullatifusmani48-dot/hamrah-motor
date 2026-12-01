@@ -14,7 +14,7 @@
  --bg:#071710;--panel:#10271c;--panel2:#173526;
  --gold:#dfbd76;--gold2:#f4dfa9;--text:#f5f3eb;
  --muted:#a0b2a5;--green:#42d397;--red:#f07b7b;
- --line:#ffffff12;--blue:#83b8ef;
+ --line:#ffffff12;--blue:#83b8ef;--purple:#b99af5;--cyan:#65d8dc;
 }
 *{box-sizing:border-box}
 body{
@@ -27,30 +27,24 @@ button{cursor:pointer}
 header{
  padding:27px 18px 20px;text-align:center;
  background:linear-gradient(145deg,#1b4530,#0a1d14);
- border-bottom:1px solid #dfbd7638;
- box-shadow:0 12px 35px #0003
+ border-bottom:1px solid #dfbd7638;box-shadow:0 12px 35px #0003
 }
 .logo{
  width:58px;height:58px;border-radius:19px;margin:0 auto 11px;
- display:grid;place-items:center;
- background:linear-gradient(145deg,#f7e3ad,#b98e48);
- color:#14271c;font-weight:1000;font-size:22px;
- box-shadow:0 8px 28px #0005
+ display:grid;place-items:center;background:linear-gradient(145deg,#f7e3ad,#b98e48);
+ color:#14271c;font-weight:1000;font-size:22px;box-shadow:0 8px 28px #0005
 }
 header h1{margin:0;color:var(--gold2);font-size:23px}
 header p{margin:7px 0 0;color:var(--muted);font-size:12px}
 .container{max-width:760px;margin:auto;padding:15px}
 .date-line{text-align:center;color:var(--muted);font-size:12px;margin:10px 0 15px}
 .total-card{
- position:relative;overflow:hidden;
- background:linear-gradient(135deg,#24533a,#10291d 75%);
- border:1px solid #dfbd7650;border-radius:22px;padding:21px;
- box-shadow:0 15px 35px #0003
+ position:relative;overflow:hidden;background:linear-gradient(135deg,#24533a,#10291d 75%);
+ border:1px solid #dfbd7650;border-radius:22px;padding:21px;box-shadow:0 15px 35px #0003
 }
 .total-card:after{
- content:"";position:absolute;width:150px;height:150px;
- border:1px solid #dfbd7620;border-radius:50%;
- left:-55px;top:-75px;box-shadow:0 0 0 18px #dfbd7608,0 0 0 38px #dfbd7605
+ content:"";position:absolute;width:150px;height:150px;border:1px solid #dfbd7620;
+ border-radius:50%;left:-55px;top:-75px;box-shadow:0 0 0 18px #dfbd7608,0 0 0 38px #dfbd7605
 }
 .total-card small{color:#d1dfd3}
 .total-number{font-size:34px;font-weight:950;color:var(--gold2);margin:8px 0}
@@ -64,9 +58,8 @@ header p{margin:7px 0 0;color:var(--muted);font-size:12px}
 .section-title span{color:var(--gold)}
 .fund-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
 .fund{
- background:linear-gradient(145deg,#173526,#0d2117);
- border:1px solid var(--line);border-radius:17px;padding:15px;min-width:0;
- box-shadow:0 7px 18px #0002
+ background:linear-gradient(145deg,#173526,#0d2117);border:1px solid var(--line);
+ border-radius:17px;padding:15px;min-width:0;box-shadow:0 7px 18px #0002
 }
 .fund-top{display:flex;justify-content:space-between;align-items:center}
 .fund-icon{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#ffffff0c;font-size:18px}
@@ -74,23 +67,21 @@ header p{margin:7px 0 0;color:var(--muted);font-size:12px}
 .fund strong{display:block;font-size:21px;margin-top:11px;overflow-wrap:anywhere}
 .fund .sub{font-size:11px;color:var(--muted);margin-top:5px}
 .panel{
- background:linear-gradient(145deg,#142e21,#0d2017);
- border:1px solid var(--line);border-radius:19px;
- padding:16px;margin-bottom:12px;box-shadow:0 8px 24px #0002
+ background:linear-gradient(145deg,#142e21,#0d2017);border:1px solid var(--line);
+ border-radius:19px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px #0002
 }
 .field{margin-bottom:12px}
 .field label{display:block;color:var(--muted);font-size:12px;margin:0 0 7px}
 input,select,textarea{
- width:100%;border:1px solid #ffffff18;border-radius:12px;
- background:#091a12;color:var(--text);padding:13px;outline:none;min-width:0
+ width:100%;border:1px solid #ffffff18;border-radius:12px;background:#091a12;
+ color:var(--text);padding:13px;outline:none;min-width:0
 }
 input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 2px #dfbd7615}
 input::placeholder{color:#72877a}
 textarea{resize:vertical;min-height:65px}
 .btn{
  border:0;border-radius:12px;padding:12px 15px;font-weight:850;
- background:linear-gradient(135deg,#f0d99e,#c69b51);color:#17291d;
- box-shadow:0 5px 13px #0002
+ background:linear-gradient(135deg,#f0d99e,#c69b51);color:#17291d;box-shadow:0 5px 13px #0002
 }
 .btn:active{transform:scale(.98)}
 .btn.full{width:100%}
@@ -100,8 +91,8 @@ textarea{resize:vertical;min-height:65px}
 .tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 11px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{
- flex:1;white-space:nowrap;border:1px solid var(--line);
- background:#10251b;color:var(--muted);border-radius:12px;padding:11px 13px
+ flex:1;white-space:nowrap;border:1px solid var(--line);background:#10251b;
+ color:var(--muted);border-radius:12px;padding:11px 13px
 }
 .tab.active{background:linear-gradient(135deg,#f0d99e,#c69b51);color:#14251a;font-weight:950;border-color:transparent}
 .page{display:none}.page.active{display:block}
@@ -126,8 +117,50 @@ textarea{resize:vertical;min-height:65px}
 .empty{text-align:center;color:var(--muted);padding:25px 8px;font-size:13px}
 .footer{text-align:center;color:#718477;font-size:10px;padding:25px}
 hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+
+/* گراف‌های زنده */
+.chart-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+.chart-panel{
+ background:linear-gradient(145deg,#142e21,#0b1d14);
+ border:1px solid #ffffff13;border-radius:19px;padding:16px;
+ box-shadow:0 10px 25px #0003;overflow:hidden
+}
+.chart-heading{font-size:14px;font-weight:900;margin-bottom:5px}
+.chart-subtitle{font-size:11px;color:var(--muted);margin-bottom:15px}
+.pie-wrap{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;padding:5px 0}
+.pie{
+ width:174px;height:174px;border-radius:50%;position:relative;flex:none;
+ background:conic-gradient(#42d397 0deg 72deg,#83b8ef 72deg 144deg,#dfbd76 144deg 216deg,#b99af5 216deg 288deg,#65d8dc 288deg 360deg);
+ box-shadow:0 8px 25px #0005;transition:background .4s ease
+}
+.pie:after{
+ content:"";position:absolute;inset:27px;border-radius:50%;
+ background:linear-gradient(145deg,#142e21,#0b1d14);
+ border:1px solid #ffffff12
+}
+.pie-center{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.pie-center strong{font-size:20px;color:var(--gold2)}
+.pie-center small{font-size:10px;color:var(--muted);margin-top:4px}
+.legend{display:grid;gap:10px;min-width:125px;flex:1}
+.legend-item{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px}
+.legend-name{display:flex;align-items:center;gap:7px;color:#dce8de}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.legend-value{font-weight:900;color:var(--gold2);white-space:nowrap}
+.bar-chart{display:grid;gap:12px}
+.bar-row{display:grid;grid-template-columns:65px 1fr 78px;align-items:center;gap:8px}
+.bar-day{font-size:10px;color:var(--muted)}
+.bar-track{height:19px;border-radius:7px;background:#ffffff0a;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.bar-income{height:8px;border-radius:6px;background:linear-gradient(90deg,#249b6b,#55e0a7);min-width:0;transition:width .4s}
+.bar-expense{height:8px;border-radius:6px;background:linear-gradient(90deg,#b64e58,#f18b8b);min-width:0;transition:width .4s}
+.bar-values{font-size:9px;text-align:left;color:var(--muted);white-space:nowrap}
+.chart-key{display:flex;gap:15px;justify-content:center;margin-top:15px;font-size:10px;color:var(--muted)}
+.chart-key span{display:flex;align-items:center;gap:5px}
+.chart-key i{width:8px;height:8px;border-radius:3px;display:inline-block}
+.chart-empty{text-align:center;color:var(--muted);font-size:11px;padding:20px 5px}
 @media(max-width:380px){
  .fund strong{font-size:17px}.container{padding:11px}
+ .pie{width:150px;height:150px}.pie:after{inset:24px}
+ .bar-row{grid-template-columns:53px 1fr 68px;gap:5px}
 }
 </style>
 </head>
@@ -156,6 +189,29 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
   <div class="fund"><div class="fund-top"><small>پول آزاد</small><div class="fund-icon">💵</div></div><strong id="free">0</strong><div class="sub">افغانی</div></div>
   <div class="fund"><div class="fund-top"><small>صندوق گاز</small><div class="fund-icon">⛽</div></div><strong id="gas">0</strong><div class="sub">افغانی</div></div>
   <div class="fund"><div class="fund-top"><small>صندوق تیل</small><div class="fund-icon">🛢️</div></div><strong id="fuel">0</strong><div class="sub">افغانی</div></div>
+ </div>
+
+ <div class="section-title">گزارش تصویری <span>تحلیل مالی</span></div>
+ <div class="chart-grid">
+  <div class="chart-panel">
+   <div class="chart-heading">تقسیم موجودی صندوق‌ها</div>
+   <div class="chart-subtitle">نمایش سهم هر صندوق از مجموع دارایی فعلی</div>
+   <div class="pie-wrap">
+    <div class="pie" id="fundPie">
+     <div class="pie-center"><strong id="pieTotal">0</strong><small>مجموع افغانی</small></div>
+    </div>
+    <div class="legend" id="fundLegend"></div>
+   </div>
+  </div>
+  <div class="chart-panel">
+   <div class="chart-heading">درآمد و مصارف هفته</div>
+   <div class="chart-subtitle">مقایسه معاملات ثبت‌شده در هفت روز اخیر</div>
+   <div id="weeklyChart"></div>
+   <div class="chart-key">
+    <span><i style="background:#42d397"></i>درآمد</span>
+    <span><i style="background:#f07b7b"></i>مصارف</span>
+   </div>
+  </div>
  </div>
 
  <div class="section-title">مدیریت سیستم</div>
@@ -252,6 +308,9 @@ const names={
  car:'صندوق موتر',personal:'پس‌انداز شخصی',free:'پول آزاد',
  gas:'صندوق گاز',fuel:'صندوق تیل'
 };
+const fundColors={
+ car:'#42d397',personal:'#83b8ef',free:'#dfbd76',gas:'#b99af5',fuel:'#65d8dc'
+};
 const defaults={
  balances:{car:0,personal:0,free:0,gas:0,fuel:0},
  history:[],loans:[],settings:{dailyFuel:30,fuelLimit:300},
@@ -281,9 +340,15 @@ function todayISO(){
  const d=new Date();
  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
+const solarMonths=['حمل','ثور','جوزا','سرطان','اسد','سنبله','میزان','عقرب','قوس','جدی','دلو','حوت'];
 function solarToday(){
- try{return new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
- catch(e){return todayISO()}
+ try{
+  const parts=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+  const get=t=>parts.find(p=>p.type===t)?.value;
+  const y=get('year'),m=Number(get('month')),d=get('day');
+  if(y&&m>=1&&m<=12)return `${y}/${solarMonths[m-1]}/${d}`;
+  return new Intl.DateTimeFormat('fa-AF-u-ca-persian',{dateStyle:'short'}).format(new Date());
+ }catch(e){return todayISO()}
 }
 function showDate(){document.getElementById('today').textContent='امروز: '+solarToday()}
 function esc(s){
@@ -305,6 +370,7 @@ function addHistory(type,amount,note,extra={},meta={}){
  const item={
   id:id(),type,amount:num(amount),note:note||'',date:solarToday(),
   time:new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}),
+  createdAt:Date.now(),
   ...extra,...meta
  };
  state.history.unshift(item);save();return item;
@@ -313,44 +379,26 @@ function addHistory(type,amount,note,extra={},meta={}){
 /* تقسیم درآمد با مبالغ ده‌تایی و حفظ دقیق مجموع */
 function allocate(amount){
  amount=num(amount);
-
  const gas=Math.min(200,amount);
  const rest=amount-gas;
-
- /* فقط ده‌تایی‌های کامل تقسیم می‌شوند */
  const units=Math.floor(rest/10);
-
- /* سهم خام هر صندوق بر اساس نسبت 50، 30 و 20 */
  const rawPersonal=units*0.50;
  const rawFree=units*0.30;
  const rawCar=units*0.20;
-
- /* ابتدا سهم‌ها به پایین گرد می‌شوند */
- let p=Math.floor(rawPersonal);
- let f=Math.floor(rawFree);
- let c=Math.floor(rawCar);
-
- /* ده‌تایی‌های باقی‌مانده بر اساس بزرگ‌ترین اعشار توزیع می‌شوند */
+ let p=Math.floor(rawPersonal),f=Math.floor(rawFree),c=Math.floor(rawCar);
  let left=units-p-f-c;
  const fractions=[
   {key:'personal',value:rawPersonal-p},
   {key:'free',value:rawFree-f},
   {key:'car',value:rawCar-c}
  ].sort((a,b)=>b.value-a.value);
-
  for(let i=0;i<left;i++){
   if(fractions[i].key==='personal')p++;
   else if(fractions[i].key==='free')f++;
   else c++;
  }
-
- const personal=p*10;
- const free=f*10+(rest%10);
- const car=c*10;
-
- return {gas,personal,free,car};
+ return {gas,personal:p*10,free:f*10+(rest%10),car:c*10};
 }
-
 function previewIncome(){
  const a=num(document.getElementById('incomeAmount').value);
  const p=document.getElementById('preview');
@@ -529,7 +577,7 @@ function editHistory(historyId){
  if(!amount)return alert('مبلغ جدید معتبر نیست.');
  const note=prompt('یادداشت جدید:',h.note||'');
  if(note===null)return;
- const date=prompt('تاریخ هجری شمسی (مثلاً 1405/09/08):',h.date||solarToday());
+ const date=prompt('تاریخ هجری شمسی (مثلاً 1405/قوس/10):',h.date||solarToday());
  if(date===null)return;
  let fund=h.fund,from=h.from,to=h.to;
  if(oldKind==='expense'){
@@ -571,12 +619,11 @@ function deleteHistory(historyId){
  save();render();alert('معامله حذف و موجودی صندوق‌ها اصلاح شد.');
 }
 
+/* انتقال خودکار روزانه به صندوق تیل */
 function dailyFuel(){
  const today=todayISO();
  const solar=solarToday();
-
  let days=0;
-
  if(!state.lastFuelDate){
   days=1;
  }else{
@@ -584,57 +631,108 @@ function dailyFuel(){
   const end=new Date(today+'T00:00:00');
   days=Math.max(0,Math.floor((end-start)/86400000));
  }
-
  const daily=num(state.settings.dailyFuel);
  const limit=num(state.settings.fuelLimit);
+ let due=Math.min(limit,(Number(state.fuelDue)||0)+(days*daily));
 
- let due=Math.min(
-  limit,
-  (Number(state.fuelDue)||0)+(days*daily)
- );
-
- // اگر تاریخ امروز قبلاً ثبت شده اما انتقال امروز انجام نشده،
- // انتقال روزانه را همین حالا اجرا کن.
  if(days===0 && due===0 && daily>0){
-  const doneToday=state.history.some(h=>
-   h.kind==='auto_fuel' && h.date===solar
-  );
-
-  if(!doneToday){
-   due=Math.min(limit,daily);
-  }
+  const doneToday=state.history.some(h=>h.kind==='auto_fuel'&&h.date===solar);
+  if(!doneToday)due=Math.min(limit,daily);
  }
-
  state.lastFuelDate=today;
-
- // انتقال از پول آزاد به صندوق تیل
  const transfer=Math.min(due,num(state.balances.free));
-
  if(transfer>0){
   state.balances.free-=transfer;
   state.balances.fuel+=transfer;
   state.fuelDue=due-transfer;
-
-  addHistory(
-   'انتقال خودکار تیل',
-   transfer,
-   'انتقال روزانه از پول آزاد به صندوق تیل',
-   {
-    kind:'auto_fuel',
-    changes:{free:-transfer,fuel:transfer}
-   }
-  );
+  addHistory('انتقال خودکار تیل',transfer,'انتقال روزانه از پول آزاد به صندوق تیل',{
+   kind:'auto_fuel',changes:{free:-transfer,fuel:transfer}
+  });
  }else{
   state.fuelDue=due;
  }
-
  save();
 }
 function saveFuelSettings(){
  state.settings.dailyFuel=num(document.getElementById('dailyFuel').value);
  state.settings.fuelLimit=num(document.getElementById('fuelLimit').value);
+ state.fuelDue=Math.min(num(state.fuelDue),state.settings.fuelLimit);
  save();alert('تنظیمات ذخیره شد.');
 }
+
+/* گراف دایره‌ای موجودی صندوق‌ها */
+function renderFundChart(){
+ const keys=Object.keys(names);
+ const values=keys.map(k=>num(state.balances[k]));
+ const total=values.reduce((a,b)=>a+b,0);
+ document.getElementById('pieTotal').textContent=money(total);
+ const pie=document.getElementById('fundPie');
+ const legend=document.getElementById('fundLegend');
+ if(total<=0){
+  pie.style.background='conic-gradient(#294b38 0deg 360deg)';
+  legend.innerHTML='<div class="chart-empty">هنوز موجودی در صندوق‌ها ثبت نشده است.</div>';
+  return;
+ }
+ let angle=0;
+ const segments=[];
+ keys.forEach((k,i)=>{
+  const degrees=values[i]/total*360;
+  segments.push(`${fundColors[k]} ${angle}deg ${angle+degrees}deg`);
+  angle+=degrees;
+ });
+ pie.style.background=`conic-gradient(${segments.join(',')})`;
+ legend.innerHTML=keys.map(k=>{
+  const value=num(state.balances[k]);
+  const percent=total?Math.round(value/total*100):0;
+  return `<div class="legend-item">
+   <span class="legend-name"><i class="dot" style="background:${fundColors[k]}"></i>${names[k]}</span>
+   <span class="legend-value">${money(value)} <small style="color:var(--muted);font-weight:500">${percent}%</small></span>
+  </div>`;
+ }).join('');
+}
+
+/* گراف درآمد و مصارف هفت روز اخیر؛ تاریخ معاملات جدید با زمان دقیق ثبت می‌شود */
+function renderWeeklyChart(){
+ const el=document.getElementById('weeklyChart');
+ const days=[];
+ const now=new Date();
+ for(let i=6;i>=0;i--){
+  const d=new Date(now);
+  d.setHours(0,0,0,0);
+  d.setDate(d.getDate()-i);
+  const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  days.push({key,label:['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'][d.getDay()],income:0,expense:0});
+ }
+ state.history.forEach(h=>{
+  if(!h.createdAt)return;
+  const d=new Date(Number(h.createdAt));
+  if(Number.isNaN(d.getTime()))return;
+  const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const day=days.find(x=>x.key===key);
+  if(!day)return;
+  const kind=legacyKind(h);
+  if(kind==='income')day.income+=num(h.amount);
+  if(kind==='expense')day.expense+=num(h.amount);
+ });
+ const max=Math.max(1,...days.map(d=>Math.max(d.income,d.expense)));
+ const hasData=days.some(d=>d.income||d.expense);
+ if(!hasData){
+  el.innerHTML='<div class="chart-empty">برای نمایش گراف، درآمد یا مصرف جدید ثبت کنید.<br>معاملات قدیمی که زمان ثبت ندارند در این گراف محاسبه نمی‌شوند.</div>';
+  return;
+ }
+ el.innerHTML='<div class="bar-chart">'+days.map(d=>{
+  const iw=d.income/max*100,ew=d.expense/max*100;
+  return `<div class="bar-row">
+   <div class="bar-day">${d.label}</div>
+   <div class="bar-track">
+    <div class="bar-income" style="width:${iw}%"></div>
+    <div class="bar-expense" style="width:${ew}%"></div>
+   </div>
+   <div class="bar-values"><span class="positive">${money(d.income)}</span>/<span class="negative">${money(d.expense)}</span></div>
+  </div>`;
+ }).join('')+'</div>';
+}
+
 function render(){
  const b=state.balances;
  for(const k of Object.keys(names))document.getElementById(k).textContent=money(b[k]);
@@ -642,6 +740,7 @@ function render(){
  document.getElementById('givenTotal').textContent=money(state.loans.filter(l=>l.type==='given').reduce((a,l)=>a+num(l.remaining),0));
  document.getElementById('takenTotal').textContent=money(state.loans.filter(l=>l.type==='taken').reduce((a,l)=>a+num(l.remaining),0));
  renderLoans();renderHistory();
+ renderFundChart();renderWeeklyChart();
  document.getElementById('dailyFuel').value=state.settings.dailyFuel;
  document.getElementById('fuelLimit').value=state.settings.fuelLimit;
 }
@@ -670,6 +769,7 @@ function restore(){
    state.history=Array.isArray(data.history)?data.history:[];
    state.loans=Array.isArray(data.loans)?data.loans:[];
    state.settings={...defaults.settings,...(data.settings||{})};
+   state.fuelDue=Number(state.fuelDue)||0;
    save();render();alert('اطلاعات با موفقیت بازیابی شد.');
   }catch(e){alert('فایل پشتیبان معتبر نیست.')}
  };
@@ -687,8 +787,12 @@ setupFundSelects();
 dailyFuel();
 showDate();
 render();
+
+/* ثبت و آماده‌سازی نسخه آفلاین */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js').catch(err=>console.log('SW:',err));
+ });
 }
 </script>
 </body>
