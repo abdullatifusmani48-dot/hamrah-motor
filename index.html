@@ -309,15 +309,18 @@ function addHistory(type,amount,note,extra={},meta={}){
  };
  state.history.unshift(item);save();return item;
 }
+
 function allocate(amount){
- amount=num(amount);
- const gas=Math.min(200,amount);
- const rest=amount-gas;
- const car=Math.min(rest,Math.round(rest*.4/10)*10);
- const remaining=rest-car;
- const personal=Math.min(remaining,Math.round(remaining*.5/10)*10);
- const free=remaining-personal;
- return {gas,car,personal,free};
+  amount=num(amount);
+
+  const gas=Math.min(200,amount);
+  const rest=amount-gas;
+
+  const personal=Math.round(rest*0.50);
+  const free=Math.round(rest*0.30);
+  const car=rest-personal-free;
+
+  return {gas,personal,free,car};
 }
 function previewIncome(){
  const a=num(document.getElementById('incomeAmount').value);
