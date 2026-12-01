@@ -173,7 +173,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
    <div class="section-title" style="margin-top:0">ثبت درآمد روزانه <span>＋</span></div>
    <div class="field"><label>مبلغ درآمد (افغانی)</label><input id="incomeAmount" type="number" min="1" inputmode="numeric" placeholder="مثلاً 450"></div>
    <div class="field"><label>یادداشت</label><input id="incomeNote" placeholder="مثلاً درآمد امروز"></div>
-   <div class="notice">ابتدا 200 افغانی به صندوق گاز اختصاص می‌یابد. از باقی‌مانده، 40٪ به صندوق موتر می‌رود و باقی پول میان پس‌انداز شخصی و پول آزاد تقسیم می‌شود. مبالغ به نزدیک‌ترین 10 افغانی گرد می‌شوند.</div>
+   <div class="notice">ابتدا 200 افغانی به صندوق گاز اختصاص می‌یابد. باقی‌مانده به نسبت 50٪ پس‌انداز شخصی، 30٪ پول آزاد و 20٪ صندوق موتر تقسیم می‌شود. سهم‌ها به نزدیک‌ترین 10 افغانی گرد می‌شوند؛ باقی‌مانده کمتر از 10 افغانی به پول آزاد اضافه می‌گردد.</div>
    <button class="btn full" onclick="addIncome()">ثبت درآمد</button>
   </div>
   <div class="panel"><div class="section-title" style="margin-top:0">تقسیم نمونه درآمد</div><div id="preview" style="font-size:12px;color:var(--muted);line-height:2.2">برای مشاهده تقسیم، مبلغ درآمد را وارد کنید.</div></div>
@@ -310,24 +310,53 @@ function addHistory(type,amount,note,extra={},meta={}){
  state.history.unshift(item);save();return item;
 }
 
+/* تقسیم درآمد با مبالغ ده‌تایی و حفظ دقیق مجموع */
 function allocate(amount){
-  amount=num(amount);
+ amount=num(amount);
 
-  const gas=Math.min(200,amount);
-  const rest=amount-gas;
+ const gas=Math.min(200,amount);
+ const rest=amount-gas;
 
-  const personal=Math.round(rest*0.50);
-  const free=Math.round(rest*0.30);
-  const car=rest-personal-free;
+ /* فقط ده‌تایی‌های کامل تقسیم می‌شوند */
+ const units=Math.floor(rest/10);
 
-  return {gas,personal,free,car};
+ /* سهم خام هر صندوق بر اساس نسبت 50، 30 و 20 */
+ const rawPersonal=units*0.50;
+ const rawFree=units*0.30;
+ const rawCar=units*0.20;
+
+ /* ابتدا سهم‌ها به پایین گرد می‌شوند */
+ let p=Math.floor(rawPersonal);
+ let f=Math.floor(rawFree);
+ let c=Math.floor(rawCar);
+
+ /* ده‌تایی‌های باقی‌مانده بر اساس بزرگ‌ترین اعشار توزیع می‌شوند */
+ let left=units-p-f-c;
+ const fractions=[
+  {key:'personal',value:rawPersonal-p},
+  {key:'free',value:rawFree-f},
+  {key:'car',value:rawCar-c}
+ ].sort((a,b)=>b.value-a.value);
+
+ for(let i=0;i<left;i++){
+  if(fractions[i].key==='personal')p++;
+  else if(fractions[i].key==='free')f++;
+  else c++;
+ }
+
+ const personal=p*10;
+ const free=f*10+(rest%10);
+ const car=c*10;
+
+ return {gas,personal,free,car};
 }
+
 function previewIncome(){
  const a=num(document.getElementById('incomeAmount').value);
  const p=document.getElementById('preview');
  if(!a){p.textContent='برای مشاهده تقسیم، مبلغ درآمد را وارد کنید.';return}
  const x=allocate(a);
- p.innerHTML=`گاز: <b>${money(x.gas)}</b> افغانی<br>موتر: <b>${money(x.car)}</b> افغانی<br>پس‌انداز شخصی: <b>${money(x.personal)}</b> افغانی<br>پول آزاد: <b>${money(x.free)}</b> افغانی<br><hr>مجموع: <b>${money(x.gas+x.car+x.personal+x.free)}</b> افغانی`;
+ p.innerHTML=`گاز: <b>${money(x.gas)}</b> افغانی<br>پس‌انداز شخصی: <b>${money(x.personal)}</b> افغانی<br>پول آزاد: <b>${money(x.free)}</b> افغانی<br>صندوق موتر: <b>${money(x.car)}</b> افغانی<br><hr>مجموع: <b>${money(x.gas+x.car+x.personal+x.free)}</b> افغانی`;
 }
 document.getElementById('incomeAmount').addEventListener('input',previewIncome);
 
