@@ -570,22 +570,65 @@ function deleteHistory(historyId){
  state.history=state.history.filter(x=>x.id!==historyId);
  save();render();alert('معامله حذف و موجودی صندوق‌ها اصلاح شد.');
 }
+
 function dailyFuel(){
  const today=todayISO();
- if(!state.lastFuelDate){state.lastFuelDate=today;save();return}
- const start=new Date(state.lastFuelDate+'T00:00:00');
- const end=new Date(today+'T00:00:00');
- const days=Math.max(0,Math.floor((end-start)/86400000));
- if(days<=0)return;
- const daily=num(state.settings.dailyFuel),limit=num(state.settings.fuelLimit);
- const due=Math.min(limit,(Number(state.fuelDue)||0)+days*daily);
- const transfer=Math.min(due,state.balances.free);
+ const solar=solarToday();
+
+ let days=0;
+
+ if(!state.lastFuelDate){
+  days=1;
+ }else{
+  const start=new Date(state.lastFuelDate+'T00:00:00');
+  const end=new Date(today+'T00:00:00');
+  days=Math.max(0,Math.floor((end-start)/86400000));
+ }
+
+ const daily=num(state.settings.dailyFuel);
+ const limit=num(state.settings.fuelLimit);
+
+ let due=Math.min(
+  limit,
+  (Number(state.fuelDue)||0)+(days*daily)
+ );
+
+ // اگر تاریخ امروز قبلاً ثبت شده اما انتقال امروز انجام نشده،
+ // انتقال روزانه را همین حالا اجرا کن.
+ if(days===0 && due===0 && daily>0){
+  const doneToday=state.history.some(h=>
+   h.kind==='auto_fuel' && h.date===solar
+  );
+
+  if(!doneToday){
+   due=Math.min(limit,daily);
+  }
+ }
+
+ state.lastFuelDate=today;
+
+ // انتقال از پول آزاد به صندوق تیل
+ const transfer=Math.min(due,num(state.balances.free));
+
  if(transfer>0){
-  state.balances.free-=transfer;state.balances.fuel+=transfer;
+  state.balances.free-=transfer;
+  state.balances.fuel+=transfer;
   state.fuelDue=due-transfer;
-  addHistory('انتقال خودکار تیل',transfer,'پس‌انداز روزانه تیل',{kind:'auto_fuel',changes:{free:-transfer,fuel:transfer}});
- }else state.fuelDue=due;
- state.lastFuelDate=today;save();
+
+  addHistory(
+   'انتقال خودکار تیل',
+   transfer,
+   'انتقال روزانه از پول آزاد به صندوق تیل',
+   {
+    kind:'auto_fuel',
+    changes:{free:-transfer,fuel:transfer}
+   }
+  );
+ }else{
+  state.fuelDue=due;
+ }
+
+ save();
 }
 function saveFuelSettings(){
  state.settings.dailyFuel=num(document.getElementById('dailyFuel').value);
