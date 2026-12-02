@@ -379,27 +379,51 @@ function addHistory(type,amount,note,extra={},meta={}){
 /* تقسیم درآمد با مبالغ ده‌تایی و حفظ دقیق مجموع */
 function allocate(amount){
  amount=num(amount);
- const gas=Math.min(200,amount);
+
+ const today=todayISO();
+
+ // بررسی اینکه آیا امروز قبلاً سهم گاز کسر شده است
+ const gasAlreadyDeducted=state.history.some(h=>
+  h.kind==='income' &&
+  h.gasDeductedDate===today &&
+  num(h.gasAmount)>0
+ );
+
+ // فقط اولین درآمد روز شامل سهم گاز می‌شود
+ const gas=gasAlreadyDeducted?0:Math.min(200,amount);
  const rest=amount-gas;
+
  const units=Math.floor(rest/10);
  const rawPersonal=units*0.50;
  const rawFree=units*0.30;
  const rawCar=units*0.20;
- let p=Math.floor(rawPersonal),f=Math.floor(rawFree),c=Math.floor(rawCar);
+
+ let p=Math.floor(rawPersonal);
+ let f=Math.floor(rawFree);
+ let c=Math.floor(rawCar);
+
  let left=units-p-f-c;
+
  const fractions=[
   {key:'personal',value:rawPersonal-p},
   {key:'free',value:rawFree-f},
   {key:'car',value:rawCar-c}
  ].sort((a,b)=>b.value-a.value);
+
  for(let i=0;i<left;i++){
   if(fractions[i].key==='personal')p++;
   else if(fractions[i].key==='free')f++;
   else c++;
  }
- return {gas,personal:p*10,free:f*10+(rest%10),car:c*10};
-}
-function previewIncome(){
+
+ return {
+  gas,
+  personal:p*10,
+  free:f*10+(rest%10),
+  car:c*10
+ };
+ }
+ function previewIncome(){
  const a=num(document.getElementById('incomeAmount').value);
  const p=document.getElementById('preview');
  if(!a){p.textContent='برای مشاهده تقسیم، مبلغ درآمد را وارد کنید.';return}
@@ -410,13 +434,32 @@ document.getElementById('incomeAmount').addEventListener('input',previewIncome);
 
 function addIncome(){
  const amount=num(document.getElementById('incomeAmount').value);
+
  if(!amount)return alert('مبلغ درآمد را وارد کنید.');
+
  const changes=allocate(amount);
+
  applyChanges(changes);
- addHistory('درآمد',amount,document.getElementById('incomeNote').value,{kind:'income',changes});
+
+ addHistory(
+  'درآمد',
+  amount,
+  document.getElementById('incomeNote').value,
+  {
+   kind:'income',
+   changes,
+   gasAmount:changes.gas,
+   gasDeductedDate:changes.gas>0?todayISO():''
+  }
+ );
+
  document.getElementById('incomeAmount').value='';
  document.getElementById('incomeNote').value='';
- previewIncome();render();alert('درآمد با موفقیت ثبت شد.');
+
+ previewIncome();
+ render();
+
+ alert('درآمد با موفقیت ثبت شد.');
 }
 function addExpense(){
  const fund=document.getElementById('expenseFund').value;
